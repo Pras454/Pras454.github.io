@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PiPocket — Pi Converter & Savings Goals</title>
+  <meta name="description" content="Convert Pi to USD and IDR, connect your Pi account, and track a Pi savings goal.">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f3ff;
+      --card: #ffffff;
+      --ink: #241b3a;
+      --muted: #6f6784;
+      --brand: #6d28d9;
+      --brand-dark: #4c1d95;
+      --gold: #f59e0b;
+      --line: #e7e0f5;
+      --ok: #047857;
+      --warn: #b45309;
+      --shadow: 0 12px 30px rgba(76, 29, 149, 0.12);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #ede9fe 0, var(--bg) 42%, #fff7ed 100%);
+      color: var(--ink);
+    }
+    .app {
+      width: min(100%, 560px);
+      margin: 0 auto;
+      padding: 18px 14px 28px;
+    }
+    header {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      padding: 8px 2px 16px;
+    }
+    .logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      flex: 0 0 auto;
+      background: #fff;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 10vw, 3rem);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+    }
+    .tagline {
+      margin: 7px 0 0;
+      color: var(--muted);
+      line-height: 1.45;
+      font-size: 0.98rem;
+    }
+    .card {
+      background: rgba(255,255,255,0.94);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin: 14px 0;
+    }
+    h2 {
+      margin: 0 0 8px;
+      font-size: 1.12rem;
+      letter-spacing: -0.01em;
+    }
+    p { line-height: 1.5; }
+    .muted { color: var(--muted); }
+    .status {
+      border-radius: 12px;
+      background: #f5f3ff;
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      margin: 10px 0;
+      font-size: 0.94rem;
+    }
+    .status.ok { color: var(--ok); background: #ecfdf5; border-color: #a7f3d0; }
+    .status.warn { color: var(--warn); background: #fffbeb; border-color: #fde68a; }
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      background: var(--brand);
+      color: white;
+      font: inherit;
+      font-weight: 700;
+      padding: 11px 16px;
+      cursor: pointer;
+      min-height: 44px;
+    }
+    button:active { transform: translateY(1px); }
+    button.secondary {
+      background: #ede9fe;
+      color: var(--brand-dark);
+      border: 1px solid #ddd6fe;
+    }
+    button.danger {
+      background: #fff1f2;
+      color: #be123c;
+      border: 1px solid #fecdd3;
+    }
+    label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin: 12px 0 6px;
+    }
+    input {
+      width: 100%;
+      border: 1px solid #d8cff0;
+      border-radius: 12px;
+      padding: 12px;
+      font: inherit;
+      background: white;
+      color: var(--ink);
+      min-height: 46px;
+    }
+    input:focus {
+      outline: 3px solid rgba(109, 40, 217, 0.18);
+      border-color: var(--brand);
+    }
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 12px;
+    }
+    .actions button { flex: 1 1 150px; }
+    .progress-shell {
+      height: 18px;
+      border-radius: 999px;
+      background: #ede9fe;
+      overflow: hidden;
+      border: 1px solid #ddd6fe;
+      margin: 10px 0 8px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--brand), var(--gold));
+      transition: width 0.25s ease;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .stat {
+      background: #faf9ff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px;
+      min-width: 0;
+    }
+    .stat strong {
+      display: block;
+      font-size: 1rem;
+      overflow-wrap: anywhere;
+    }
+    .stat span {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+    ul.deposits {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0 0;
+    }
+    ul.deposits li {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-top: 1px solid var(--line);
+      font-size: 0.94rem;
+    }
+    .deposit-note { color: var(--muted); overflow-wrap: anywhere; }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 8px 0 0;
+    }
+    a { color: var(--brand-dark); font-weight: 700; }
+    @media (max-width: 420px) {
+      .app { padding-inline: 12px; }
+      header { align-items: flex-start; }
+      .logo { width: 54px; height: 54px; border-radius: 15px; }
+      .grid2, .stats { grid-template-columns: 1fr; }
+      .card { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <img class="logo" src="logo.png" alt="PiPocket logo">
+      <div>
+        <h1>PiPocket</h1>
+        <p class="tagline">Convert Pi, connect your Pi account, and keep your savings goal in your pocket.</p>
+      </div>
+    </header>
+
+    <section class="card" aria-labelledby="auth-title">
+      <h2 id="auth-title">Pi account</h2>
+      <p class="muted">Connect inside Pi Browser to personalize PiPocket with your Pi username.</p>
+      <div id="authStatus" class="status" role="status">Not connected yet.</div>
+      <button id="connectBtn" type="button">Connect Pi Account</button>
+    </section>
+
+    <section class="card" aria-labelledby="converter-title">
+      <h2 id="converter-title">Pi converter</h2>
+      <p class="muted">Type in any field. PiPocket converts between Pi, US dollars, and Indonesian rupiah.</p>
+      <div id="priceStatus" class="status" role="status">Using manual rates until a live price loads.</div>
+
+      <label for="piAmount">Pi amount</label>
+      <input id="piAmount" type="number" inputmode="decimal" min="0" step="any" value="1">
+
+      <div class="grid2">
+        <div>
+          <label for="usdAmount">USD amount</label>
+          <input id="usdAmount" type="number" inputmode="decimal" min="0" step="any">
+        </div>
+        <div>
+          <label for="idrAmount">IDR amount</label>
+          <input id="idrAmount" type="number" inputmode="decimal" min="0" step="any">
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <label for="usdRate">Manual rate: 1 Pi in USD</label>
+          <input id="usdRate" type="number" inputmode="decimal" min="0" step="any">
+        </div>
+        <div>
+          <label for="idrRate">Manual rate: 1 Pi in IDR</label>
+          <input id="idrRate" type="number" inputmode="decimal" min="0" step="any">
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="refreshPriceBtn" type="button">Refresh live price</button>
+        <button id="useManualBtn" class="secondary" type="button">Use manual rates</button>
+      </div>
+      <p class="muted">If the price service is unavailable, edit the manual rates and keep converting offline.</p>
+    </section>
+
+    <section class="card" aria-labelledby="goal-title">
+      <h2 id="goal-title">Savings goal</h2>
+      <p class="muted">Set one Pi goal, log deposits, and watch your progress. Goal data stays in this browser.</p>
+
+      <label for="goalName">Goal name</label>
+      <input id="goalName" type="text" maxlength="60" placeholder="Example: New phone">
+
+      <label for="goalTarget">Target in Pi</label>
+      <input id="goalTarget" type="number" inputmode="decimal" min="0" step="any" placeholder="Example: 100">
+
+      <div class="actions">
+        <button id="saveGoalBtn" type="button">Save goal</button>
+        <button id="resetGoalBtn" class="danger" type="button">Reset goal</button>
+      </div>
+
+      <div id="goalSummary" class="status" role="status">No goal saved yet.</div>
+      <div class="progress-shell" aria-hidden="true"><div id="progressBar" class="progress-bar"></div></div>
+
+      <div class="stats" aria-label="Goal statistics">
+        <div class="stat"><strong id="savedStat">0 Pi</strong><span>Saved</span></div>
+        <div class="stat"><strong id="remainingStat">0 Pi</strong><span>Remaining</span></div>
+        <div class="stat"><strong id="percentStat">0%</strong><span>Complete</span></div>
+      </div>
+
+      <label for="depositAmount">Deposit in Pi</label>
+      <input id="depositAmount" type="number" inputmode="decimal" min="0" step="any" placeholder="Example: 5">
+
+      <label for="depositNote">Deposit note (optional)</label>
+      <input id="depositNote" type="text" maxlength="80" placeholder="Example: Weekly saving">
+
+      <div class="actions">
+        <button id="addDepositBtn" type="button">Add deposit</button>
+      </div>
+
+      <ul id="depositList" class="deposits"></ul>
+    </section>
+
+    <footer>
+      <p>PiPocket is a utility app. It does not hold Pi or process payments. <a href="privacy.html">Privacy policy</a></p>
+    </footer>
+  </main>
+
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var RATES_KEY = 'pipocket.rates.v1';
+      var GOAL_KEY = 'pipocket.goal.v1';
+      var PRICE_URL = 'https://api.coingecko.com/api/v3/simple/price?ids=pi-network&vs_currencies=usd,idr';
+      var rates = loadRates();
+      var goal = loadGoal();
+
+      function $(id) { return document.getElementById(id); }
+      function numberValue(id) {
+        var value = parseFloat($(id).value);
+        return Number.isFinite(value) && value >= 0 ? value : 0;
+      }
+      function setStatus(id, text, kind) {
+        var el = $(id);
+        el.textContent = text;
+        el.className = 'status' + (kind ? ' ' + kind : '');
+      }
+      function formatNumber(value, decimals) {
+        if (!Number.isFinite(value)) return '0';
+        return value.toLocaleString('en-US', {
+          minimumFractionDigits: 0,
+          maximumFractionDigits: decimals
+        });
+      }
+      function loadRates() {
+        try {
+          var saved = JSON.parse(localStorage.getItem(RATES_KEY) || 'null');
+          if (saved && saved.usd > 0 && saved.idr > 0) return saved;
+        } catch (error) {}
+        return { usd: 0.5, idr: 8000, source: 'manual' };
+      }
+      function saveRates() {
+        try { localStorage.setItem(RATES_KEY, JSON.stringify(rates)); } catch (error) {}
+      }
+      function loadGoal() {
+        try {
+          var saved = JSON.parse(localStorage.getItem(GOAL_KEY) || 'null');
+          if (saved && typeof saved === 'object') {
+            return {
+              name: typeof saved.name === 'string' ? saved.name : '',
+              target: Number(saved.target) > 0 ? Number(saved.target) : 0,
+              deposits: Array.isArray(saved.deposits) ? saved.deposits.filter(function (d) {
+                return d && Number(d.amount) > 0;
+              }) : []
+            };
+          }
+        } catch (error) {}
+        return { name: '', target: 0, deposits: [] };
+      }
+      function saveGoal() {
+        try { localStorage.setItem(GOAL_KEY, JSON.stringify(goal)); } catch (error) {}
+      }
+      function applyRatesToInputs() {
+        $('usdRate').value = rates.usd;
+        $('idrRate').value = rates.idr;
+      }
+      function readManualRates() {
+        var usd = numberValue('usdRate');
+        var idr = numberValue('idrRate');
+        if (usd > 0) rates.usd = usd;
+        if (idr > 0) rates.idr = idr;
+        rates.source = 'manual';
+        saveRates();
+      }
+      function syncFrom(source) {
+        readManualRates();
+        var pi = 0;
+        if (source === 'usd') {
+          pi = rates.usd > 0 ? numberValue('usdAmount') / rates.usd : 0;
+        } else if (source === 'idr') {
+          pi = rates.idr > 0 ? numberValue('idrAmount') / rates.idr : 0;
+        } else {
+          pi = numberValue('piAmount');
+        }
+        if (source !== 'pi') $('piAmount').value = formatNumber(pi, 6).replace(/,/g, '');
+        if (source !== 'usd') $('usdAmount').value = formatNumber(pi * rates.usd, 2).replace(/,/g, '');
+        if (source !== 'idr') $('idrAmount').value = formatNumber(pi * rates.idr, 0).replace(/,/g, '');
+      }
+      function fetchPrice() {
+        if (typeof fetch !== 'function') {
+          setStatus('priceStatus', 'Live price is unavailable here. Manual rates are active.', 'warn');
+          syncFrom('pi');
+          return Promise.resolve(false);
+        }
+        setStatus('priceStatus', 'Loading live Pi price...');
+        return fetch(PRICE_URL)
+          .then(function (response) {
+            if (!response.ok) throw new Error('Price request failed');
+            return response.json();
+          })
+          .then(function (data) {
+            var pi = data && data['pi-network'];
+            if (!pi || !(pi.usd > 0) || !(pi.idr > 0)) throw new Error('Price data missing');
+            rates = { usd: Number(pi.usd), idr: Number(pi.idr), source: 'live' };
+            saveRates();
+            applyRatesToInputs();
+            syncFrom('pi');
+            setStatus('priceStatus', 'Live price updated: 1 Pi = $' + formatNumber(rates.usd, 4) + ' / Rp' + formatNumber(rates.idr, 0) + '.', 'ok');
+            return true;
+          })
+          .catch(function () {
+            setStatus('priceStatus', 'Could not load the live price. Manual rates are active.', 'warn');
+            syncFrom('pi');
+            return false;
+          });
+      }
+      function goalSaved() {
+        return goal.deposits.reduce(function (sum, deposit) { return sum + Number(deposit.amount || 0); }, 0);
+      }
+      function renderGoal() {
+        $('goalName').value = goal.name || '';
+        $('goalTarget').value = goal.target > 0 ? goal.target : '';
+        var saved = goalSaved();
+        var remaining = Math.max(goal.target - saved, 0);
+        var percent = goal.target > 0 ? Math.min(100, Math.round((saved / goal.target) * 100)) : 0;
+        $('progressBar').style.width = percent + '%';
+        $('savedStat').textContent = formatNumber(saved, 4) + ' Pi';
+        $('remainingStat').textContent = formatNumber(remaining, 4) + ' Pi';
+        $('percentStat').textContent = percent + '%';
+        if (goal.target > 0) {
+          var label = goal.name ? goal.name : 'Your goal';
+          setStatus('goalSummary', label + ': ' + formatNumber(saved, 4) + ' of ' + formatNumber(goal.target, 4) + ' Pi saved (' + percent + '%).', percent >= 100 ? 'ok' : '');
+        } else {
+          setStatus('goalSummary', 'No goal saved yet.');
+        }
+        var list = $('depositList');
+        list.innerHTML = '';
+        goal.deposits.slice().reverse().forEach(function (deposit) {
+          var li = document.createElement('li');
+          var left = document.createElement('span');
+          var right = document.createElement('strong');
+          left.textContent = (deposit.date || 'Deposit') + (deposit.note ? ' — ' + deposit.note : '');
+          left.className = 'deposit-note';
+          right.textContent = '+' + formatNumber(Number(deposit.amount), 4) + ' Pi';
+          li.appendChild(left);
+          li.appendChild(right);
+          list.appendChild(li);
+        });
+      }
+      function saveGoalFromInputs() {
+        var target = numberValue('goalTarget');
+        goal.name = $('goalName').value.trim();
+        goal.target = target;
+        saveGoal();
+        renderGoal();
+        if (target <= 0) setStatus('goalSummary', 'Enter a target above 0 Pi to start tracking.', 'warn');
+      }
+      function addDeposit() {
+        var amount = numberValue('depositAmount');
+        if (goal.target <= 0) {
+          setStatus('goalSummary', 'Save a goal target before adding deposits.', 'warn');
+          return;
+        }
+        if (amount <= 0) {
+          setStatus('goalSummary', 'Enter a deposit above 0 Pi.', 'warn');
+          return;
+        }
+        goal.deposits.push({
+          amount: amount,
+          note: $('depositNote').value.trim(),
+          date: new Date().toISOString().slice(0, 10)
+        });
+        $('depositAmount').value = '';
+        $('depositNote').value = '';
+        saveGoal();
+        renderGoal();
+      }
+      function resetGoal() {
+        goal = { name: '', target: 0, deposits: [] };
+        saveGoal();
+        renderGoal();
+      }
+      function onIncompletePaymentFound(payment) {
+        return payment;
+      }
+      function connectPi() {
+        if (!window.Pi || typeof window.Pi.init !== 'function' || typeof window.Pi.authenticate !== 'function') {
+          setStatus('authStatus', 'Pi SDK is not available here. Open PiPocket in Pi Browser to connect your Pi account.', 'warn');
+          return Promise.resolve(false);
+        }
+        setStatus('authStatus', 'Connecting to Pi...');
+        try {
+          window.Pi.init({ version: '2.0', sandbox: false });
+        } catch (error) {
+          setStatus('authStatus', 'Pi connection could not start in this browser.', 'warn');
+          return Promise.resolve(false);
+        }
+        return window.Pi.authenticate(['username'], onIncompletePaymentFound)
+          .then(function (authResult) {
+            var username = authResult && authResult.user && authResult.user.username;
+            if (username) {
+              setStatus('authStatus', 'Hello, @' + username + '! Your Pi account is connected.', 'ok');
+              $('connectBtn').textContent = 'Connected as @' + username;
+            } else {
+              setStatus('authStatus', 'Pi account connected.', 'ok');
+            }
+            return true;
+          })
+          .catch(function () {
+            setStatus('authStatus', 'Pi connection was cancelled or is unavailable. You can still use the converter and goal tracker.', 'warn');
+            return false;
+          });
+      }
+
+      $('piAmount').addEventListener('input', function () { syncFrom('pi'); });
+      $('usdAmount').addEventListener('input', function () { syncFrom('usd'); });
+      $('idrAmount').addEventListener('input', function () { syncFrom('idr'); });
+      $('usdRate').addEventListener('input', function () { syncFrom('pi'); });
+      $('idrRate').addEventListener('input', function () { syncFrom('pi'); });
+      $('refreshPriceBtn').addEventListener('click', fetchPrice);
+      $('useManualBtn').addEventListener('click', function () {
+        readManualRates();
+        syncFrom('pi');
+        setStatus('priceStatus', 'Manual rates are active: 1 Pi = $' + formatNumber(rates.usd, 4) + ' / Rp' + formatNumber(rates.idr, 0) + '.', 'warn');
+      });
+      $('saveGoalBtn').addEventListener('click', saveGoalFromInputs);
+      $('addDepositBtn').addEventListener('click', addDeposit);
+      $('resetGoalBtn').addEventListener('click', resetGoal);
+      $('connectBtn').addEventListener('click', connectPi);
+
+      applyRatesToInputs();
+      syncFrom('pi');
+      renderGoal();
+      if (rates.source === 'live') {
+        setStatus('priceStatus', 'Saved live rates loaded: 1 Pi = $' + formatNumber(rates.usd, 4) + ' / Rp' + formatNumber(rates.idr, 0) + '.', 'ok');
+      }
+      fetchPrice();
+
+      window.PiPocket = {
+        syncFrom: syncFrom,
+        fetchPrice: fetchPrice,
+        connectPi: connectPi,
+        renderGoal: renderGoal,
+        getGoal: function () { return goal; },
+        getRates: function () { return rates; }
+      };
+    })();
+  </script>
+</body>
+</html>
