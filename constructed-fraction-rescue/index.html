@@ -1,0 +1,114 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fraction Rescue — Misconception Map</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0}
+.wrap{max-width:920px;margin:auto;padding:20px}h1{font-size:2rem;margin:.2em 0}.sub{color:#94a3b8}
+.card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:18px;margin:14px 0}
+button{background:#f59e0b;color:#111;border:0;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer;margin:4px}
+button.alt{background:#334155;color:#e2e8f0}.opt{display:block;width:100%;text-align:left;background:#0f172a;color:#e2e8f0;border:1px solid #475569}
+.opt:hover{border-color:#f59e0b}.bar{display:flex;height:44px;border-radius:8px;overflow:hidden;margin:10px 0}
+.seg{flex:1;border-right:2px solid #0f172a;background:#334155}.seg.on{background:#f59e0b}
+.node{display:inline-block;padding:8px 12px;border-radius:999px;background:#334155;margin:4px}.node.bad{background:#dc2626}.node.good{background:#16a34a}
+pre{white-space:pre-wrap;background:#020617;padding:12px;border-radius:10px;overflow:auto}
+@media(max-width:600px){h1{font-size:1.5rem}}
+</style></head><body><div class="wrap">
+<h1>🧭 Fraction Rescue</h1>
+<p class="sub">A misconception map, not a score machine. Every wrong answer names the exact idea that broke — then repairs that one idea with a visual model and a parallel re-test. Works offline, on a phone, with no account and no API key.</p>
+
+<div class="card" id="quizCard">
+<h2 id="qTitle">Diagnostic — question 1 of 8</h2>
+<p id="qText"></p><div id="opts"></div>
+<p class="sub" id="progress"></p>
+</div>
+
+<div class="card" id="mapCard" style="display:none">
+<h2>Your misconception map</h2><div id="map"></div>
+<h3>Repair lesson (visual bar model)</h3>
+<p id="lesson"></p>
+<label>Denominator: <input type="range" id="den" min="2" max="12" value="4"></label>
+<label>Numerator: <input type="range" id="num" min="0" max="12" value="3"></label>
+<div class="bar" id="bar"></div><p id="barLabel"></p>
+<button onclick="startPost()">Take the parallel post-test →</button>
+</div>
+
+<div class="card" id="resultCard" style="display:none">
+<h2>Result & teacher export</h2><pre id="result"></pre>
+<button onclick="downloadCSV()">Download CSV</button>
+<button class="alt" onclick="location.reload()">Restart</button>
+<p class="sub">Evaluation built in: pre/post use parallel items per concept, so gain is measured per misconception — not as one opaque percentage.</p>
+</div>
+</div>
+<script>
+// Each item: concept, question, options; wrong options carry the misconception they reveal.
+const BANK=[
+{c:"unit-fraction",q:"Which is larger: 1/4 or 1/8?",o:[["1/4",null],["1/8","bigger-denominator-bigger-fraction"],["They are equal","denominator-ignored"]]},
+{c:"equivalent",q:"2/4 equals…",o:[["1/2",null],["2/2","add-same-to-both"],["1/4","numerator-only"]]},
+{c:"add-unlike",q:"1/2 + 1/4 = ?",o:[["3/4",null],["2/6","add-tops-add-bottoms"],["2/4","keep-one-denominator"]]},
+{c:"fraction-of-quantity",q:"1/3 of 12 is…",o:[["4",null],["3","denominator-as-answer"],["36","multiply-instead-of-share"]]},
+{c:"compare",q:"Which is larger: 3/5 or 3/4?",o:[["3/4",null],["3/5","bigger-denominator-bigger-fraction"],["Equal, same top","numerator-only"]]},
+{c:"improper",q:"5/4 means…",o:[["One whole and 1/4 more",null],["Impossible, top must be smaller","proper-only"],["5 wholes split by 4 people, so less than 1","sharing-always-shrinks"]]},
+{c:"subtract",q:"3/4 − 1/2 = ?",o:[["1/4",null],["2/2","add-tops-add-bottoms"],["2/4","keep-one-denominator"]]},
+{c:"number-line",q:"Where does 2/3 sit between 0 and 1?",o:[["Closer to 1 than to 0",null],["Exactly in the middle","two-numbers-two-positions"],["Closer to 0, because 3 is big","bigger-denominator-bigger-fraction"]]}];
+const POST=[
+{c:"unit-fraction",q:"Which is larger: 1/3 or 1/6?",o:[["1/3",null],["1/6","bigger-denominator-bigger-fraction"],["They are equal","denominator-ignored"]]},
+{c:"equivalent",q:"3/6 equals…",o:[["1/2",null],["3/3","add-same-to-both"],["1/6","numerator-only"]]},
+{c:"add-unlike",q:"1/3 + 1/6 = ?",o:[["1/2",null],["2/9","add-tops-add-bottoms"],["2/6","keep-one-denominator"]]},
+{c:"fraction-of-quantity",q:"1/4 of 20 is…",o:[["5",null],["4","denominator-as-answer"],["80","multiply-instead-of-share"]]},
+{c:"compare",q:"Which is larger: 2/5 or 2/3?",o:[["2/3",null],["2/5","bigger-denominator-bigger-fraction"],["Equal, same top","numerator-only"]]},
+{c:"improper",q:"7/5 means…",o:[["One whole and 2/5 more",null],["Impossible, top must be smaller","proper-only"],["Less than 1, sharing shrinks it","sharing-always-shrinks"]]},
+{c:"subtract",q:"5/6 − 1/3 = ?",o:[["1/2",null],["4/3","add-tops-add-bottoms"],["4/6","keep-one-denominator"]]},
+{c:"number-line",q:"Where does 3/4 sit between 0 and 1?",o:[["Closer to 1 than to 0",null],["Exactly in the middle","two-numbers-two-positions"],["Closer to 0, because 4 is big","bigger-denominator-bigger-fraction"]]}];
+const LESSONS={"bigger-denominator-bigger-fraction":"More slices means each slice is smaller. Drag the denominator up: the shaded part shrinks even though the bottom number grows.",
+"add-tops-add-bottoms":"You cannot add slices of different sizes. First cut both into the same size pieces (common denominator), then count pieces.",
+"numerator-only":"The top number only counts pieces. Piece size (denominator) matters just as much.",
+"default":"Use the bar: the denominator cuts the whole into equal pieces; the numerator counts how many you take."};
+let mode="pre",idx=0,answers={pre:[],post:[]};
+const $=id=>document.getElementById(id);
+function render(){
+ const bank=mode==="pre"?BANK:POST;
+ if(idx>=bank.length){mode==="pre"?showMap():showResult();return;}
+ const item=bank[idx];
+ $("qTitle").textContent=(mode==="pre"?"Diagnostic":"Post-test")+" — question "+(idx+1)+" of "+bank.length;
+ $("qText").textContent=item.q;$("progress").textContent="Concept: "+item.c;
+ $("opts").innerHTML="";
+ item.o.forEach(([label,mis])=>{const b=document.createElement("button");b.className="opt";b.textContent=label;
+  b.onclick=()=>{answers[mode].push({concept:item.c,correct:!mis,misconception:mis});idx++;render();};
+  $("opts").appendChild(b);});
+}
+function showMap(){
+ $("quizCard").style.display="none";$("mapCard").style.display="block";
+ const bad=answers.pre.filter(a=>!a.correct);
+ $("map").innerHTML=BANK.map(b=>{const a=answers.pre.find(x=>x.concept===b.c);
+  return `<span class="node ${a.correct?"good":"bad"}">${b.c}${a.correct?" ✓":" ✗ "+a.misconception}</span>`}).join("");
+ const first=bad[0];
+ $("lesson").textContent=first?("Start here — "+first.misconception+": "+(LESSONS[first.misconception]||LESSONS.default))
+   :"No misconception detected. Use the bar model to explore improper fractions (numerator > denominator).";
+ drawBar();
+}
+function drawBar(){
+ let d=+$("den").value,n=Math.min(+$("num").value,d);
+ $("bar").innerHTML=Array.from({length:d},(_,i)=>`<div class="seg ${i<n?"on":""}"></div>`).join("");
+ $("barLabel").textContent=`${n}/${d} — ${d} equal pieces, ${n} taken (${Math.round(n/d*100)}% of the whole)`;
+}
+$("den").oninput=drawBar;$("num").oninput=drawBar;
+function startPost(){mode="post";idx=0;$("mapCard").style.display="none";$("quizCard").style.display="block";render();}
+function summary(){
+ const rows=BANK.map(b=>{const pre=answers.pre.find(a=>a.concept===b.c),post=answers.post.find(a=>a.concept===b.c);
+  return {concept:b.c,pre:pre.correct?1:0,post:post? (post.correct?1:0):"",misconception:pre.misconception||""};});
+ const gain=rows.reduce((s,r)=>s+(r.post===""?0:r.post-r.pre),0);
+ return {rows,gain};
+}
+function showResult(){
+ $("quizCard").style.display="none";$("resultCard").style.display="block";
+ const s=summary();
+ $("result").textContent=s.rows.map(r=>`${r.concept}: pre ${r.pre} → post ${r.post}${r.misconception?"  ("+r.misconception+")":""}`).join("\n")
+  +`\n\nNet concept gain: ${s.gain>0?"+":""}${s.gain} of ${BANK.length} concepts`;
+}
+function downloadCSV(){
+ const s=summary();
+ const csv="concept,pre,post,misconception\n"+s.rows.map(r=>[r.concept,r.pre,r.post,r.misconception].join(",")).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+ a.download="fraction-rescue.csv";a.click();
+}
+render();
+</script></body></html>
