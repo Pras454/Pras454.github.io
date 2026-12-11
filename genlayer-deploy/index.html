@@ -1,12 +1,129 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Deploy GenLayer Hello World</title>
-<style>body{font-family:system-ui,sans-serif;background:#0b0b0f;color:#fff;margin:0;padding:24px;text-align:center}h1{font-size:22px}p{color:#bbb}button{background:#f59e0b;color:#000;border:0;border-radius:999px;padding:18px 28px;font-size:18px;font-weight:700;width:100%;max-width:420px}button:disabled{opacity:.5}#status{white-space:pre-wrap;word-break:break-all;text-align:left;background:#17171f;border-radius:12px;padding:16px;margin:20px auto;max-width:420px;min-height:60px;line-height:1.5}</style></head>
-<body><h1>Deploy Hello World GenLayer</h1><p>Chain Studio Next 61997. Satu tombol, setujui di MetaMask.</p>
-<button id="deploy">Deploy dengan MetaMask</button><div id="status">Siap (v2).</div>
+<title>Verify Ammora GenLayer</title>
+<style>body{font-family:system-ui,sans-serif;background:#0b0b0f;color:#fff;margin:0;padding:24px;text-align:center}h1{font-size:22px}h2{font-size:17px;margin-top:36px}p{color:#bbb;line-height:1.5}button{background:#f59e0b;color:#000;border:0;border-radius:999px;padding:18px 28px;font-size:18px;font-weight:700;width:100%;max-width:420px}button:disabled{opacity:.5}button.secondary{background:#26262f;color:#fff;font-size:15px;padding:14px 20px}input{width:100%;max-width:420px;box-sizing:border-box;padding:16px;border-radius:12px;border:1px solid #333;background:#17171f;color:#fff;font-size:15px;margin:8px 0 14px}#status{white-space:pre-wrap;word-break:break-all;text-align:left;background:#17171f;border-radius:12px;padding:16px;margin:20px auto;max-width:420px;min-height:60px;line-height:1.5}</style></head>
+<body>
+<h1>Verify Quest Ammora</h1>
+<p>Tempel link postingan X kamu, tap tombol sekali, setujui di MetaMask.<br>Wallet harus 0xc236…9f0b. Chain Studionet 61999, fee test GEN.</p>
+<input id="post" type="url" inputmode="url" placeholder="https://x.com/NeuralFox17/status/...">
+<button id="verify">Verify Ammora dengan MetaMask</button>
+<div id="status">Siap (v3).</div>
+
+<h2>Deploy Hello World (Builder)</h2>
+<p>Chain Studio Next 61997.</p>
+<button id="deploy" class="secondary">Deploy dengan MetaMask</button>
+
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/genlayer-js@2.2.0/+esm";
-import { studioDevnet } from "https://cdn.jsdelivr.net/npm/genlayer-js@2.2.0/chains/+esm";
+import { studioDevnet, studionet } from "https://cdn.jsdelivr.net/npm/genlayer-js@2.2.0/chains/+esm";
+
+const EXPECTED = "0xc23633e60a025a4e941c20f0ec2d46ed167b9f0b";
+const AMMORA_CONTRACT = "0xd9fc9e78ecD901FC28f5568F1A1dDeEd00ff4bf0";
+const status = document.getElementById("status");
+const say = (m) => { status.textContent = m; };
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const isPending = (e) => e?.code === -32002 || /already pending/i.test(e?.message || "");
+let busy = false;
+
+async function poll(fn, ok, tries = 90) {
+  for (let i = 0; i < tries; i++) {
+    const v = await fn().catch(() => null);
+    if (ok(v)) return v;
+    await sleep(2000);
+  }
+  return null;
+}
+
+async function getAccount() {
+  let acc = await window.ethereum.request({ method: "eth_accounts" }).catch(() => []);
+  if (acc?.[0]) return acc[0];
+  try {
+    acc = await window.ethereum.request({ method: "eth_requestAccounts" });
+    return acc[0];
+  } catch (e) {
+    if (!isPending(e)) throw e;
+    say("Permintaan lama masih antre di MetaMask.\n\nTap ikon puzzle di bawah, buka MetaMask, setujui permintaan yang menunggu.\nJangan tap tombol lagi — halaman ini menunggu otomatis...");
+    acc = await poll(() => window.ethereum.request({ method: "eth_accounts" }), v => v?.[0]);
+    if (acc?.[0]) return acc[0];
+    throw new Error("Permintaan di MetaMask belum disetujui. Buka ekstensi MetaMask, setujui/tolak permintaan lama, lalu tap tombol sekali lagi.");
+  }
+}
+
+async function ensureChain(account, chainHex, addParams, label) {
+  const cur = await window.ethereum.request({ method: "eth_chainId" }).catch(() => null);
+  if (cur?.toLowerCase() === chainHex) return;
+  say("Wallet: " + account + "\nPindah ke " + label + "...");
+  try {
+    await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: chainHex }] });
+  } catch (e) {
+    if (e?.code === 4902) {
+      await window.ethereum.request({ method: "wallet_addEthereumChain", params: [addParams] });
+      await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: chainHex }] }).catch(() => {});
+    } else if (isPending(e)) {
+      say("Permintaan pindah network masih antre.\nBuka ekstensi MetaMask, setujui permintaan itu. Halaman menunggu otomatis...");
+      const v = await poll(() => window.ethereum.request({ method: "eth_chainId" }), x => x?.toLowerCase() === chainHex);
+      if (!v) throw new Error("Network belum pindah. Setujui permintaan di MetaMask, lalu tap tombol sekali lagi.");
+    } else throw e;
+  }
+  const after = await poll(() => window.ethereum.request({ method: "eth_chainId" }), x => x?.toLowerCase() === chainHex, 15);
+  if (!after) throw new Error("Wallet belum di network " + label + ". Pindah network di MetaMask, lalu tap tombol sekali lagi.");
+}
+
+async function feesFor(client) {
+  try {
+    const est = await client.estimateTransactionFees({ rotations: [3n] });
+    if (est?.policy && est.policy.enabled === false) return undefined;
+    return { distribution: est.distribution, feeValue: est.feeValue };
+  } catch (e) { return undefined; }
+}
+
+document.getElementById("verify").onclick = async () => {
+  if (busy) return;
+  const postUrl = document.getElementById("post").value.trim();
+  if (!/^https:\/\/(x|twitter)\.com\/NeuralFox17\/status\/\d+/.test(postUrl)) {
+    say("Link postingan belum benar.\nTempel link lengkap postingan X kamu, contoh:\nhttps://x.com/NeuralFox17/status/2130...");
+    return;
+  }
+  busy = true;
+  const btn = document.getElementById("verify"); btn.disabled = true;
+  try {
+    if (!window.ethereum) throw new Error("MetaMask tidak ditemukan. Buka halaman ini di Mises dengan ekstensi MetaMask aktif.");
+    say("Menghubungkan wallet...");
+    const account = await getAccount();
+    if (account.toLowerCase() !== EXPECTED) {
+      throw new Error("Wallet salah: " + account + "\nHarus wallet 0xc236…9f0b. Ganti akun di MetaMask, lalu tap tombol sekali lagi.");
+    }
+    await ensureChain(account, "0xf22f", {
+      chainId: "0xf22f", chainName: "GenLayer Studio",
+      nativeCurrency: { name: "GEN", symbol: "GEN", decimals: 18 },
+      rpcUrls: ["https://studio.genlayer.com/api"],
+      blockExplorerUrls: ["https://explorer-studio.genlayer.com"],
+    }, "GenLayer Studionet (61999)");
+    const client = createClient({ chain: studionet, account, provider: window.ethereum });
+    say("Wallet: " + account + "\nMenghitung fee...");
+    const fees = await feesFor(client);
+    say("Wallet: " + account + "\nSetujui verify di MetaMask. Satu kali saja, jangan tap dobel...");
+    let hash;
+    try {
+      hash = await client.writeContract({
+        address: AMMORA_CONTRACT, functionName: "verify", args: [postUrl],
+        consensusMaxRotations: 3, ...(fees ? { fees } : {}),
+      });
+    } catch (e) {
+      if (isPending(e)) throw new Error("Permintaan verify masih antre di MetaMask. Buka ekstensi MetaMask dan setujui permintaan itu. JANGAN tap verify lagi sebelum cek Aktivitas MetaMask, supaya percobaan tidak terbuang dobel.");
+      throw e;
+    }
+    say("Verify terkirim!\nTx: " + hash + "\nMenunggu finalisasi validator (bisa beberapa menit)...");
+    const receipt = await client.waitForTransactionReceipt({ hash, status: "FINALIZED", retries: 180, interval: 5000 }).catch(() => null);
+    say((receipt ? "VERIFY FINALIZED!" : "Verify terkirim, finalisasi belum terbaca.") +
+      "\nWallet: " + account + "\nTx: " + hash +
+      "\nExplorer: https://explorer-studio.genlayer.com/tx/" + hash +
+      "\n\nSekarang balik ke Portal quest Ammora, refresh halaman. Kalau status verified/claimable, tap klaim poinnya di Portal.");
+  } catch (e) {
+    say("Gagal: " + (e?.shortMessage || e?.message || String(e)));
+    busy = false; btn.disabled = false;
+  }
+};
 
 const CODE = `# { "Depends": "py-genlayer:1jb45aa8ynh2a9c9xn3b7qqh8sm5q93hwfp7jqmwsfhh8jpz09h6" }
 from genlayer import *
@@ -26,73 +143,23 @@ class HelloWorld(gl.Contract):
         self.greeting = greeting
 `;
 
-const btn = document.getElementById("deploy");
-const status = document.getElementById("status");
-const CHAIN_HEX = "0xf22d"; // 61997
-let busy = false;
-const say = (m) => { status.textContent = m; };
-const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-const isPending = (e) => e?.code === -32002 || /already pending/i.test(e?.message || "");
-
-async function poll(fn, ok, tries = 90) {
-  for (let i = 0; i < tries; i++) {
-    const v = await fn().catch(() => null);
-    if (ok(v)) return v;
-    await sleep(2000);
-  }
-  return null;
-}
-
-async function getAccount() {
-  // Sudah terhubung? Jangan kirim permintaan baru (penyebab error pending).
-  let acc = await window.ethereum.request({ method: "eth_accounts" }).catch(() => []);
-  if (acc?.[0]) return acc[0];
-  try {
-    acc = await window.ethereum.request({ method: "eth_requestAccounts" });
-    return acc[0];
-  } catch (e) {
-    if (!isPending(e)) throw e;
-    say("Permintaan lama masih antre di MetaMask.\n\nTap ikon puzzle di bawah, buka MetaMask, setujui permintaan yang menunggu.\nJangan tap tombol deploy lagi — halaman ini menunggu otomatis...");
-    acc = await poll(() => window.ethereum.request({ method: "eth_accounts" }), v => v?.[0]);
-    if (acc?.[0]) return acc[0];
-    throw new Error("Permintaan di MetaMask belum disetujui. Buka ekstensi MetaMask, setujui/tolak permintaan lama, lalu tap tombol sekali lagi.");
-  }
-}
-
-async function ensureChain(account) {
-  const cur = await window.ethereum.request({ method: "eth_chainId" }).catch(() => null);
-  if (cur?.toLowerCase() === CHAIN_HEX) return;
-  say("Wallet: " + account + "\nPindah ke GenLayer Studio Next (61997)...");
-  try {
-    await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CHAIN_HEX }] });
-  } catch (e) {
-    if (e?.code === 4902) {
-      await window.ethereum.request({ method: "wallet_addEthereumChain", params: [{
-        chainId: CHAIN_HEX, chainName: "GenLayer Studio Next",
-        nativeCurrency: { name: "GEN", symbol: "GEN", decimals: 18 },
-        rpcUrls: ["https://studio-dev.genlayer.com/api"],
-        blockExplorerUrls: ["https://explorer-studio-dev.genlayer.com"],
-      }]});
-    } else if (isPending(e)) {
-      say("Permintaan pindah network masih antre.\nBuka ekstensi MetaMask, setujui permintaan itu. Halaman menunggu otomatis...");
-      const v = await poll(() => window.ethereum.request({ method: "eth_chainId" }), x => x?.toLowerCase() === CHAIN_HEX);
-      if (!v) throw new Error("Network belum pindah. Setujui permintaan di MetaMask, lalu tap tombol sekali lagi.");
-    } else throw e;
-  }
-}
-
-btn.onclick = async () => {
+document.getElementById("deploy").onclick = async () => {
   if (busy) return;
-  busy = true; btn.disabled = true;
+  busy = true;
+  const btn = document.getElementById("deploy"); btn.disabled = true;
   try {
     if (!window.ethereum) throw new Error("MetaMask tidak ditemukan. Buka halaman ini di Mises dengan ekstensi MetaMask aktif.");
     say("Menghubungkan wallet...");
     const account = await getAccount();
-    await ensureChain(account);
+    await ensureChain(account, "0xf22d", {
+      chainId: "0xf22d", chainName: "GenLayer Studio Next",
+      nativeCurrency: { name: "GEN", symbol: "GEN", decimals: 18 },
+      rpcUrls: ["https://studio-dev.genlayer.com/api"],
+      blockExplorerUrls: ["https://explorer-studio-dev.genlayer.com"],
+    }, "GenLayer Studio Next (61997)");
     const client = createClient({ chain: studioDevnet, account, provider: window.ethereum });
     say("Wallet: " + account + "\nMenghitung fee...");
-    let fees;
-    try { const est = await client.estimateTransactionFees(); fees = { distribution: est.distribution, feeValue: est.feeValue }; } catch (e) {}
+    const fees = await feesFor(client);
     say("Wallet: " + account + "\nSetujui deploy di MetaMask...");
     let hash;
     try {
@@ -112,10 +179,9 @@ btn.onclick = async () => {
   }
 };
 
-// Tampilkan status koneksi awal tanpa memicu popup.
 if (window.ethereum) {
   window.ethereum.request({ method: "eth_accounts" }).then(acc => {
-    if (acc?.[0]) say("Wallet terhubung: " + acc[0] + "\nTap tombol untuk deploy. (v2)");
+    if (acc?.[0]) say("Wallet terhubung: " + acc[0] + "\nTempel link postingan X, tap Verify. (v3)");
   }).catch(() => {});
 }
 </script></body></html>
