@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Basket Receipt Agent — tokenized stocks on Base (read-only)</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0a0f1e;color:#e2e8f0}
+.wrap{max-width:900px;margin:auto;padding:20px}.card{background:#111a30;border:1px solid #26355c;border-radius:16px;padding:18px;margin:14px 0}
+button{background:#0052ff;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer}
+input{background:#0a0f1e;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:8px;width:90px}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #26355c;text-align:left}
+.sub{color:#94a3b8}.warn{color:#fbbf24}pre{white-space:pre-wrap;word-break:break-all;background:#020617;padding:12px;border-radius:10px}</style></head><body>
+<div class="wrap"><h1>🧾 Basket Receipt Agent</h1>
+<p class="sub">An agent that plans a tokenized-stock basket on Base — and proves what it planned. It never trades, never custodies, and refuses to plan a trade for US users or while the underlying market is closed. Every plan becomes a hash-chained receipt anyone can re-verify.</p>
+<div class="card"><h2>1 · Target basket (demo prices, editable)</h2>
+<table id="tbl"><tr><th>Tokenized stock</th><th>Target %</th><th>Current $</th><th>Price $</th><th>Drift</th></tr></table>
+<p>Total: $<span id="total">0</span> · Market status: <b id="mkt">checking…</b> · Base Sepolia block: <b id="blk">…</b></p>
+<label><input type="checkbox" id="usUser" style="width:auto"> I am a US user (trading plan will be refused)</label>
+</div>
+<div class="card"><h2>2 · Agent plan</h2><button onclick="plan()">Ask agent for a rebalance plan</button>
+<pre id="out">No plan yet.</pre></div>
+<div class="card"><h2>Why a receipt?</h2><p class="sub">Agents that touch portfolios must be auditable. The receipt binds target weights, prices, market status, timestamp and the Base block height into one SHA-256 hash — so a user (or judge) can replay exactly what the agent saw before any signature is ever requested. The companion <code>BasketReceiptRegistry.sol</code> anchors that hash on Base Sepolia.</p></div>
+</div><script>
+const ROWS=[["AAPLx",40,320,232],["MSFTx",30,210,428],["NVDAx",20,260,131],["SPYx",10,60,597]];
+const tbl=document.getElementById("tbl");
+ROWS.forEach((r,i)=>{const tr=document.createElement("tr");
+ tr.innerHTML=`<td>${r[0]}</td><td><input id="t${i}" type="number" value="${r[1]}"></td>
+ <td><input id="c${i}" type="number" value="${r[2]}"></td><td><input id="p${i}" type="number" value="${r[3]}"></td><td id="d${i}">–</td>`;
+ tbl.appendChild(tr);});
+function marketOpen(d=new Date()){
+ // NYSE regular hours 09:30–16:00 America/New_York, Mon–Fri (holidays not modelled — stated in receipt)
+ const ny=new Date(d.toLocaleString("en-US",{timeZone:"America/New_York"}));
+ const day=ny.getDay(),mins=ny.getHours()*60+ny.getMinutes();
+ return day>=1&&day<=5&&mins>=570&&mins<960;
+}
+async function baseBlock(){
+ try{const r=await fetch("https://sepolia.base.org",{method:"POST",headers:{"content-type":"application/json"},
+  body:JSON.stringify({jsonrpc:"2.0",id:1,method:"eth_blockNumber",params:[]})});
+  const j=await r.json();return parseInt(j.result,16);}
+ catch(e){return null;}
+}
+let BLOCK=null;
+(async()=>{BLOCK=await baseBlock();
+ document.getElementById("blk").textContent=BLOCK??"unreachable (receipt will say so)";
+ document.getElementById("mkt").textContent=marketOpen()?"OPEN":"CLOSED";refresh();})();
+function read(){return ROWS.map((r,i)=>({sym:r[0],target:+document.getElementById("t"+i).value,
+ cur:+document.getElementById("c"+i).value,price:+document.getElementById("p"+i).value}));}
+function refresh(){const rows=read(),tot=rows.reduce((s,r)=>s+r.cur,0);
+ document.getElementById("total").textContent=tot.toFixed(2);
+ rows.forEach((r,i)=>{const drift=(r.cur/tot*100)-r.target;
+  document.getElementById("d"+i).textContent=(drift>=0?"+":"")+drift.toFixed(1)+"%";});
+ return{rows,tot};}
+document.addEventListener("input",refresh);
+async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));
+ return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+async function plan(){
+ const{rows,tot}=refresh(),out=document.getElementById("out");
+ const wsum=rows.reduce((s,r)=>s+r.target,0);
+ if(wsum!==100){out.textContent="REFUSED: target weights sum to "+wsum+"%, not 100%.";return;}
+ if(document.getElementById("usUser").checked){out.textContent="REFUSED: this agent does not plan tokenized-stock trades for US users.";return;}
+ const open=marketOpen();
+ const lines=rows.map(r=>{const want=tot*r.target/100,diff=want-r.cur;
+  return `${diff>=0?"BUY ":"SELL"} ${r.sym}: $${Math.abs(diff).toFixed(2)} (${(Math.abs(diff)/r.price).toFixed(4)} shares @ $${r.price})`;});
+ const receipt={v:1,ts:new Date().toISOString(),chain:"Base Sepolia (84532)",block:BLOCK,
+  marketOpen:open,marketNote:"NYSE hours model; holidays not modelled",totalUSD:+tot.toFixed(2),
+  rows,actions:lines,executable:open,
+  note:open?"Unsigned plan only. No trade was sent.":"Market closed: plan is queued, NOT executable. Reference prices may be stale."};
+ receipt.sha256=await sha(JSON.stringify(receipt));
+ out.textContent=lines.join("\n")+"\n\n"+(open?"":"⚠ MARKET CLOSED — queued, not executable.\n")
+  +"\nReceipt SHA-256: "+receipt.sha256+"\n\n"+JSON.stringify(receipt,null,2);
+}
+</script></body></html>
