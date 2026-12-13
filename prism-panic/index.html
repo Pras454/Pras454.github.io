@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Prism Panic! — 60-Second Color Party</title>
+<meta name="description" content="Prism Panic! A 60-second arcade party game. Move, shift your color, and catch matching gems to build huge combos.">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:#0b0620;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overscroll-behavior:none}
+  body{min-height:100dvh;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 0%,#2b1065 0%,#160a38 45%,#0b0620 100%)}
+  #wrap{width:min(520px,100vw);height:min(100dvh,920px);display:flex;flex-direction:column;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 2px 8px}
+  h1{margin:0;font-size:clamp(22px,6vw,32px);letter-spacing:.5px;line-height:1;font-weight:900;
+     background:linear-gradient(90deg,#ff4d8d,#facc15,#22d3ee,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{font-size:12px;color:#cbbcff;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;margin-top:3px}
+  .iconbtn{flex:0 0 auto;width:44px;height:44px;border-radius:14px;border:2px solid #4c348f;background:#1d1145;color:#fff;font-size:20px;cursor:pointer}
+  .iconbtn:active{transform:scale(.94)}
+  #hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-bottom:8px}
+  .stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:6px 10px;min-width:0}
+  .stat .label{font-size:10px;letter-spacing:1.6px;color:#b9a8ff;font-weight:800}
+  .stat .value{font-size:22px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+  #comboBox{text-align:center}
+  #comboVal{color:#facc15}
+  #hearts{text-align:right;font-size:20px;letter-spacing:2px}
+  #timebarWrap{height:12px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:8px;border:1px solid rgba(255,255,255,.15)}
+  #timebar{height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#a78bfa,#ff4d8d);transition:width .1s linear}
+  #stage{position:relative;flex:1;min-height:340px;border-radius:22px;overflow:hidden;border:2px solid rgba(255,255,255,.16);
+         box-shadow:0 18px 50px rgba(0,0,0,.5),inset 0 0 60px rgba(124,58,237,.25);background:#12082e;touch-action:none}
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+           padding:24px;background:rgba(10,4,32,.72);backdrop-filter:blur(3px);z-index:5}
+  .overlay.hidden{display:none}
+  .overlay h2{margin:0 0 6px;font-size:clamp(30px,9vw,46px);font-weight:900;line-height:1.02}
+  .overlay p{margin:6px 0;color:#e6deff;font-size:15px;line-height:1.5;max-width:380px}
+  .howto{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0 4px}
+  .chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:99px;padding:7px 12px;font-size:13px;font-weight:700}
+  .bigbtn{margin-top:16px;border:0;cursor:pointer;color:#1a0b2e;font-weight:900;font-size:20px;letter-spacing:.4px;
+          padding:16px 38px;border-radius:99px;background:linear-gradient(90deg,#facc15,#ff4d8d);box-shadow:0 10px 28px rgba(255,77,141,.45)}
+  .bigbtn:active{transform:scale(.96)}
+  #finalScore{font-size:56px;font-weight:900;line-height:1;color:#facc15;margin:8px 0 2px;font-variant-numeric:tabular-nums}
+  #rank{font-size:18px;font-weight:800;color:#22d3ee}
+  #controls{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:8px;margin-top:10px}
+  .ctl{border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:18px;
+       padding:14px 4px;font-size:15px;font-weight:900;letter-spacing:.4px;cursor:pointer;user-select:none;touch-action:none}
+  .ctl small{display:block;font-size:10px;font-weight:700;color:#b9a8ff;letter-spacing:1.4px;margin-top:2px}
+  .ctl:active,.ctl.pressed{background:rgba(255,255,255,.24);transform:scale(.97)}
+  #shiftBtn{background:linear-gradient(90deg,rgba(255,77,141,.55),rgba(167,139,250,.55),rgba(34,211,238,.55))}
+  footer{text-align:center;color:#8f7fd6;font-size:11.5px;padding-top:8px;line-height:1.5}
+  kbd{background:rgba(255,255,255,.14);border-radius:5px;padding:1px 6px;font-family:inherit;font-weight:700;color:#e6deff}
+  @media (max-height:640px){footer{display:none}.overlay p{font-size:13.5px}}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <header>
+    <div>
+      <h1>PRISM PANIC!</h1>
+      <div class="sub">60-Second Color Party</div>
+    </div>
+    <button class="iconbtn" id="muteBtn" aria-label="Toggle sound">🔊</button>
+  </header>
+
+  <div id="hud">
+    <div class="stat"><div class="label">SCORE</div><div class="value" id="scoreVal">0</div></div>
+    <div class="stat" id="comboBox"><div class="label">COMBO</div><div class="value" id="comboVal">×1</div></div>
+    <div class="stat"><div class="label" style="text-align:right">TIME · LIVES</div><div class="value" style="text-align:right"><span id="timeVal">60</span>s <span id="hearts">♥♥♥</span></div></div>
+  </div>
+  <div id="timebarWrap"><div id="timebar"></div></div>
+
+  <div id="stage">
+    <canvas id="game"></canvas>
+
+    <div class="overlay" id="startScreen">
+      <h2>🎉 Catch the<br>right color!</h2>
+      <p>Gems are raining on the party floor. Move your prism, <b>shift its color &amp; shape</b> to match each gem, and chain combos before the 60-second song ends.</p>
+      <div class="howto">
+        <span class="chip">◀ ▶ Move</span>
+        <span class="chip">⬤ ◆ ▲ ■ Shift color</span>
+        <span class="chip">⭐ Star = +2s</span>
+        <span class="chip">💔 Wrong color = −1 ♥</span>
+      </div>
+      <p style="font-size:13px;color:#b9a8ff">Combo ×10 starts FEVER mode — triple points!</p>
+      <button class="bigbtn" id="startBtn">▶ START PARTY</button>
+    </div>
+
+    <div class="overlay hidden" id="overScreen">
+      <h2 id="overTitle">🎊 Time's up!</h2>
+      <div id="finalScore">0</div>
+      <div id="rank">Party Rookie</div>
+      <p id="overStats"></p>
+      <button class="bigbtn" id="againBtn">↻ PLAY AGAIN</button>
+    </div>
+
+    <div class="overlay hidden" id="pauseScreen">
+      <h2>⏸ Paused</h2>
+      <p>The party is waiting for you.</p>
+      <button class="bigbtn" id="resumeBtn">▶ RESUME</button>
+    </div>
+  </div>
+
+  <div id="controls">
+    <button class="ctl" id="leftBtn">◀ LEFT<small>TAP / ← KEY</small></button>
+    <button class="ctl" id="shiftBtn">⇄ SHIFT COLOR<small>TAP / SPACE</small></button>
+    <button class="ctl" id="rightBtn">RIGHT ▶<small>TAP / → KEY</small></button>
+  </div>
+
+  <footer>Keyboard: <kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> move · <kbd>Space</kbd>/<kbd>↑</kbd> shift color · <kbd>P</kbd> pause · <kbd>M</kbd> mute<br>Touch: tap left / center / right of the stage, or swipe.</footer>
+</div>
+
+<script>
+"use strict";
+/* ================= Prism Panic! — original arcade party game =================
+   Move between 4 lanes, shift your prism's color/shape to match falling gems.
+   60-second run, combo multiplier, FEVER mode, 3 lives, procedural music/SFX.
+   All art is drawn in code; all audio is synthesized with WebAudio. No assets. */
+
+const COLORS = [
+  { name:"PINK",   hex:"#ff4d8d", shape:"circle"   },
+  { name:"CYAN",   hex:"#22d3ee", shape:"diamond"  },
+  { name:"GOLD",   hex:"#facc15", shape:"triangle" },
+  { name:"VIOLET", hex:"#a78bfa", shape:"square"   },
+];
+const LANES = 4, RUN_SECONDS = 60, MAX_LIVES = 3, FEVER_COMBO = 10;
+
+/* Pure scoring rules (unit-tested headlessly) */
+function multiplierFor(combo){ return combo >= FEVER_COMBO ? 3 : combo >= 5 ? 2 : 1; }
+function pointsFor(combo){ return 100 * multiplierFor(combo); }        // combo AFTER this catch
+function rankFor(score){
+  if (score >= 12000) return "👑 Prism Royalty";
+  if (score >= 8000)  return "🌈 Rainbow Legend";
+  if (score >= 5000)  return "🪩 Disco Star";
+  if (score >= 3000)  return "🎉 Party Pro";
+  if (score >= 1500)  return "✨ Color Catcher";
+  return "🎈 Party Rookie";
+}
+
+/* ---------------- State ---------------- */
+const S = {
+  mode:"menu",            // menu | playing | paused | over
+  score:0, combo:0, bestCombo:0, lives:MAX_LIVES, caught:0, missed:0, wrong:0,
+  timeLeft:RUN_SECONDS, elapsed:0,
+  lane:1, laneX:1, color:0,           // player lane (target / animated), color index
+  gems:[], particles:[], floaters:[], spawnIn:0, shake:0, flash:0, flashColor:"#fff",
+  best:+(localStorage.getItem("prismPanicBest")||0),
+};
+const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+const stage = document.getElementById("stage");
+let W=0,H=0,DPR=1;
+function resize(){
+  DPR = Math.min(window.devicePixelRatio||1, 2);
+  const r = stage.getBoundingClientRect();
+  W = r.width; H = r.height;
+  canvas.width = Math.round(W*DPR); canvas.height = Math.round(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener("resize", resize);
+
+const laneX = i => (i+0.5) * (W/LANES);
+const catcherY = () => H - Math.max(64, H*0.13);
+const gemR = () => Math.min(W/LANES, 92) * 0.30;
+
+/* ---------------- Audio: 100% procedural ---------------- */
+const AudioFX = {
+  ctx:null, master:null, muted:false, musicTimer:null, step:0, nextNote:0,
+  init(){
+    if (this.ctx) { if (this.ctx.state==="suspended") this.ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    this.ctx = new AC();
+    this.master = this.ctx.createGain(); this.master.gain.value = 0.5;
+    this.master.connect(this.ctx.destination);
+  },
+  tone(freq, dur, type="sine", vol=0.2, slideTo=null, when=0){
+    if (!this.ctx || this.muted) return;
+    const t = this.ctx.currentTime + when;
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30,slideTo), t+dur);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t+dur+0.02);
+  },
+  noise(dur, vol, freq, when=0){
+    if (!this.ctx || this.muted) return;
+    const t = this.ctx.currentTime + when;
+    const len = Math.max(1, (this.ctx.sampleRate*dur)|0);
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i=0;i<len;i++) d[i] = (Math.random()*2-1) * (1-i/len);
+    const src = this.ctx.createBufferSource(); src.buffer = buf;
+    const f = this.ctx.createBiquadFilter(); f.type="highpass"; f.frequency.value = freq;
+    const g = this.ctx.createGain(); g.gain.value = vol;
+    src.connect(f); f.connect(g); g.connect(this.master); src.start(t);
+  },
+  catch(combo){ const scale=[523.25,587.33,659.25,783.99,880,1046.5,1174.7,1318.5];
+    this.tone(scale[Math.min(combo-1,scale.length-1)], .18, "triangle", .28);
+    this.tone(scale[Math.min(combo-1,scale.length-1)]*2, .12, "sine", .10); },
+  shift(){ this.tone(420,.09,"square",.07,760); },
+  move(){ this.noise(.05,.05,1800); },
+  wrong(){ this.tone(220,.3,"sawtooth",.2,90); this.noise(.2,.12,300); },
+  miss(){ this.tone(300,.15,"sine",.08,180); },
+  star(){ [880,1108.7,1318.5,1760].forEach((f,i)=>this.tone(f,.22,"triangle",.2,null,i*.07)); },
+  fever(){ [523.25,659.25,783.99,1046.5].forEach((f,i)=>this.tone(f,.3,"square",.10,null,i*.06)); },
+  gameOver(win){ (win?[523.25,659.25,783.99,1046.5,1318.5]:[392,329.63,261.63])
+    .forEach((f,i)=>this.tone(f,.45,"triangle",.22,null,i*.16)); },
+  /* Party loop: 132 BPM, kick + hats + bass + sparkle arp, all synthesized. */
+  startMusic(){
+    if (!this.ctx || this.musicTimer) return;
+    this.step = 0; this.nextNote = this.ctx.currentTime + 0.06;
+    const bassLine = [110,0,110,0,130.81,0,110,0,98,0,98,0,146.83,0,164.81,0];
+    const arpNotes = [440,523.25,659.25,880,659.25,523.25,587.33,783.99];
+    const tick = () => {
+      if (!this.ctx) return;
+      const spb = 60/132/2; // 8th notes
+      while (this.nextNote < this.ctx.currentTime + 0.18){
+        const when = this.nextNote - this.ctx.currentTime, s = this.step % 16;
+        if (!this.muted){
+          if (s % 4 === 0) this.tone(150,.16,"sine",.5,45,when);              // kick
+          if (s % 4 === 2) this.noise(.05,.10,6000,when);                     // hat
+          if (bassLine[s]) this.tone(bassLine[s],.2,"triangle",.30,null,when); // bass
+          if (s % 2 === 0) this.tone(arpNotes[(this.step>>1)%8],.16,"sine",.07,null,when);
+        }
+        this.step++; this.nextNote += spb;
+      }
+    };
+    tick(); this.musicTimer = setInterval(tick, 60);
+  },
+  stopMusic(){ if (this.musicTimer){ clearInterval(this.musicTimer); this.musicTimer=null; } },
+};
+
+/* ---------------- Game flow ---------------- */
+const $ = id => document.getElementById(id);
+function show(id){ ["startScreen","overScreen","pauseScreen"].forEach(x=>$(x).classList.toggle("hidden", x!==id)); }
+function startGame(){
+  AudioFX.init();
+  Object.assign(S,{mode:"playing",score:0,combo:0,bestCombo:0,lives:MAX_LIVES,caught:0,missed:0,wrong:0,
+    timeLeft:RUN_SECONDS,elapsed:0,lane:1,laneX:1,color:0,gems:[],particles:[],floaters:[],spawnIn:0.35,shake:0,flash:0});
+  show(null); AudioFX.startMusic(); updateHUD();
+}
+function endGame(reason){
+  S.mode = "over"; AudioFX.stopMusic(); AudioFX.gameOver(reason==="time");
+  if (S.score > S.best){ S.best = S.score; localStorage.setItem("prismPanicBest", S.best); }
+  $("overTitle").textContent = reason==="time" ? "🎊 Time's up!" : "💔 Party over!";
+  $("finalScore").textContent = S.score.toLocaleString("en-US");
+  $("rank").textContent = rankFor(S.score);
+  $("overStats").innerHTML =
+    `Caught <b>${S.caught}</b> gems · Best combo <b>×${S.bestCombo}</b><br>` +
+    `Best score: <b>${S.best.toLocaleString("en-US")}</b>` +
+    (S.score>=S.best && S.score>0 ? " 🏆 New record!" : "");
+  show("overScreen"); updateHUD();
+}
+function pauseGame(on){
+  if (on && S.mode==="playing"){ S.mode="paused"; AudioFX.stopMusic(); show("pauseScreen"); }
+  else if (!on && S.mode==="paused"){ S.mode="playing"; show(null); AudioFX.init(); AudioFX.startMusic(); }
+}
+function updateHUD(){
+  $("scoreVal").textContent = S.score.toLocaleString("en-US");
+  const m = multiplierFor(S.combo);
+  $("comboVal").textContent = S.combo>1 ? `×${S.combo} · ${m}× pts` : "×1";
+  $("comboVal").style.color = S.combo>=FEVER_COMBO ? "#ff4d8d" : "#facc15";
+  $("timeVal").textContent = Math.max(0, Math.ceil(S.timeLeft));
+  $("timeVal").parentElement.style.color = S.timeLeft<=10 && S.mode==="playing" ? "#ff6b9d" : "";
+  $("hearts").textContent = "♥".repeat(Math.max(0,S.lives)) + "♡".repeat(Math.max(0,MAX_LIVES-S.lives));
+  $("timebar").style.width = Math.max(0, Math.min(100, S.timeLeft/RUN_SECONDS*100)) + "%";
+}
+
+/* ---------------- Input ---------------- */
+function move(dir){
+  if (S.mode!=="playing") return;
+  const next = Math.max(0, Math.min(LANES-1, S.lane+dir));
+  if (next!==S.lane){ S.lane = next; AudioFX.move(); burst(laneX(S.laneX), catcherY()+26, "#ffffff", 4, 90); }
+}
+function shiftColor(){
+  if (S.mode!=="playing") return;
+  S.color = (S.color+1) % COLORS.length; AudioFX.shift();
+  burst(laneX(S.laneX), catcherY(), COLORS[S.color].hex, 8, 130);
+  addFloater(laneX(S.laneX), catcherY()-52, COLORS[S.color].name, COLORS[S.color].hex, 15);
+}
+window.addEventListener("keydown", e=>{
+  const k = e.key.toLowerCase();
+  if (["arrowleft","arrowright","arrowup"," "].includes(k)) e.preventDefault();
+  if (k==="arrowleft"||k==="a") move(-1);
+  else if (k==="arrowright"||k==="d") move(1);
+  else if (k===" "||k==="arrowup"||k==="w") shiftColor();
+  else if (k==="p"||k==="escape") pauseGame(S.mode==="playing");
+  else if (k==="m") toggleMute();
+  else if (k==="enter" && S.mode!=="playing" && S.mode!=="paused") startGame();
+});
+function bindHold(el, fn){
+  const go = e=>{ e.preventDefault(); el.classList.add("pressed"); fn(); };
+  el.addEventListener("pointerdown", go);
+  ["pointerup","pointerleave","pointercancel"].forEach(ev=>el.addEventListener(ev,()=>el.classList.remove("pressed")));
+}
+bindHold($("leftBtn"), ()=>move(-1));
+bindHold($("rightBtn"), ()=>move(1));
+bindHold($("shiftBtn"), shiftColor);
+/* Tap zones + swipe on the stage itself */
+let touchStart=null;
+stage.addEventListener("pointerdown", e=>{
+  if (S.mode!=="playing") return;
+  const r = stage.getBoundingClientRect();
+  touchStart = {x:e.clientX-r.left, y:e.clientY-r.top, t:performance.now()};
+});
+stage.addEventListener("pointerup", e=>{
+  if (S.mode!=="playing" || !touchStart) return;
+  const r = stage.getBoundingClientRect();
+  const x = e.clientX-r.left, dx = x - touchStart.x;
+  if (Math.abs(dx) > 36) move(dx>0?1:-1);                       // swipe
+  else if (touchStart.x < W/3) move(-1);                        // tap left
+  else if (touchStart.x > W*2/3) move(1);                       // tap right
+  else shiftColor();                                            // tap center
+  touchStart = null;
+});
+$("startBtn").addEventListener("click", startGame);
+$("againBtn").addEventListener("click", startGame);
+$("resumeBtn").addEventListener("click", ()=>pauseGame(false));
+function toggleMute(){
+  AudioFX.muted = !AudioFX.muted;
+  $("muteBtn").textContent = AudioFX.muted ? "🔇" : "🔊";
+}
+$("muteBtn").addEventListener("click", ()=>{ AudioFX.init(); toggleMute(); });
+document.addEventListener("visibilitychange", ()=>{ if (document.hidden) pauseGame(true); });
+
+/* ---------------- Effects ---------------- */
+function burst(x,y,color,n=14,speed=220){
+  for (let i=0;i<n;i++){
+    const a = Math.random()*Math.PI*2, v = speed*(0.3+Math.random()*0.9);
+    S.particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,life:.55+Math.random()*.35,t:0,color,r:2+Math.random()*3.5});
+  }
+}
+function addFloater(x,y,text,color,size=19){ S.floaters.push({x,y,text,color,size,t:0,life:.85}); }
+
+/* ---------------- Update ---------------- */
+function spawnGem(){
+  const star = Math.random() < 0.07;
+  S.gems.push({
+    lane:(Math.random()*LANES)|0,
+    color:(Math.random()*COLORS.length)|0,
+    star, y:-40,
+    speed:(H*0.34) * (1 + S.elapsed/RUN_SECONDS*0.85) * (0.9+Math.random()*0.25),
+    spin:Math.random()*Math.PI*2,
+  });
+}
+function update(dt){
+  if (S.mode!=="playing") return;
+  S.elapsed += dt; S.timeLeft -= dt;
+  if (S.timeLeft <= 0){ S.timeLeft = 0; updateHUD(); endGame("time"); return; }
+
+  /* spawn cadence tightens as the song heats up */
+  S.spawnIn -= dt;
+  if (S.spawnIn <= 0){
+    spawnGem();
+    if (S.elapsed > 32 && Math.random() < 0.35) spawnGem();   // late-game doubles
+    S.spawnIn = Math.max(0.42, 0.95 - S.elapsed*0.009);
+  }
+  S.laneX += (S.lane - S.laneX) * Math.min(1, dt*16);          // snappy slide
+  const cy = catcherY(), cx = laneX(S.laneX), r = gemR();
+
+  for (let i=S.gems.length-1;i>=0;i--){
+    const g = S.gems[i];
+    g.y += g.speed*dt; g.spin += dt*2.4;
+    const gx = laneX(g.lane);
+    if (Math.abs(g.y-cy) < r*0.95 && Math.abs(gx-cx) < W/LANES*0.46){
+      S.gems.splice(i,1);
+      if (g.star){
+        S.score += 250; S.timeLeft = Math.min(RUN_SECONDS, S.timeLeft+2);
+        AudioFX.star(); burst(gx,cy,"#facc15",26,300);
+        addFloater(gx,cy-56,"⭐ +250 · +2s","#facc15",21);
+      } else if (g.color === S.color){
+        S.combo++; S.bestCombo = Math.max(S.bestCombo,S.combo); S.caught++;
+        const pts = pointsFor(S.combo); S.score += pts;
+        AudioFX.catch(S.combo);
+        if (S.combo === FEVER_COMBO){ AudioFX.fever(); addFloater(W/2,H*0.34,"🔥 FEVER! 3× POINTS 🔥","#ff4d8d",26); }
+        burst(gx,cy,COLORS[g.color].hex,18,260);
+        addFloater(gx,cy-54,"+"+pts+(S.combo>1?`  ×${S.combo}`:""),COLORS[g.color].hex,20);
+        S.flash = .12; S.flashColor = COLORS[g.color].hex;
+      } else {
+        S.wrong++; S.combo = 0; S.lives--; S.shake = .35;
+        S.score = Math.max(0, S.score-150);
+        AudioFX.wrong(); burst(gx,cy,"#ff3355",22,280);
+        addFloater(gx,cy-56,"💔 WRONG COLOR −150","#ff6b9d",19);
+        if (S.lives <= 0){ updateHUD(); endGame("lives"); return; }
+      }
+      updateHUD();
+    } else if (g.y > H + 46){
+      S.gems.splice(i,1);
+      if (!g.star){ S.missed++; if (S.combo>0){ S.combo=0; addFloater(gx,H-96,"combo lost","#b9a8ff",14); } AudioFX.miss(); updateHUD(); }
+    }
+  }
+  for (let i=S.particles.length-1;i>=0;i--){ const p=S.particles[i]; p.t+=dt;
+    p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=520*dt; if (p.t>p.life) S.particles.splice(i,1); }
+  for (let i=S.floaters.length-1;i>=0;i--){ const f=S.floaters[i]; f.t+=dt; f.y-=46*dt;
+    if (f.t>f.life) S.floaters.splice(i,1); }
+  S.shake = Math.max(0,S.shake-dt); S.flash = Math.max(0,S.flash-dt);
+  updateHUD();
+}
+
+/* ---------------- Drawing (all code-drawn art) ---------------- */
+function drawShape(shape,x,y,r,fill,stroke){
+  ctx.beginPath();
+  if (shape==="circle") ctx.arc(x,y,r,0,Math.PI*2);
+  else if (shape==="diamond"){ ctx.moveTo(x,y-r*1.15); ctx.lineTo(x+r,y); ctx.lineTo(x,y+r*1.15); ctx.lineTo(x-r,y); ctx.closePath(); }
+  else if (shape==="triangle"){ ctx.moveTo(x,y-r*1.1); ctx.lineTo(x+r*1.05,y+r*0.85); ctx.lineTo(x-r*1.05,y+r*0.85); ctx.closePath(); }
+  else { const s=r*0.92; ctx.roundRect(x-s,y-s,s*2,s*2,r*0.32); }
+  if (fill){ ctx.fillStyle=fill; ctx.fill(); }
+  if (stroke){ ctx.lineWidth=3; ctx.strokeStyle=stroke; ctx.stroke(); }
+}
+function drawStar(x,y,r,rot){
+  ctx.beginPath();
+  for (let i=0;i<10;i++){
+    const rad = i%2? r*0.48 : r, a = rot + i*Math.PI/5 - Math.PI/2;
+    const px = x+Math.cos(a)*rad, py = y+Math.sin(a)*rad;
+    i? ctx.lineTo(px,py) : ctx.moveTo(px,py);
+  }
+  ctx.closePath(); ctx.fillStyle="#facc15"; ctx.fill();
+  ctx.lineWidth=3; ctx.strokeStyle="#fff7cc"; ctx.stroke();
+}
+let bgT = 0;
+function draw(dt){
+  bgT += dt;
+  ctx.save();
+  if (S.shake>0) ctx.translate((Math.random()-.5)*S.shake*26,(Math.random()-.5)*S.shake*26);
+  /* disco backdrop */
+  const grad = ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,"#1d0b4a"); grad.addColorStop(.6,"#140836"); grad.addColorStop(1,"#0d0526");
+  ctx.fillStyle = grad; ctx.fillRect(-30,-30,W+60,H+60);
+  for (let i=0;i<LANES;i++){                                   // dance-floor lanes
+    const hue = COLORS[i].hex;
+    ctx.fillStyle = i%2? "rgba(255,255,255,0.035)" : "rgba(255,255,255,0.07)";
+    ctx.fillRect(i*W/LANES,0,W/LANES,H);
+    ctx.fillStyle = hue; ctx.globalAlpha = .5+.3*Math.sin(bgT*4+i*1.7);
+    ctx.fillRect(i*W/LANES, H-8, W/LANES, 8); ctx.globalAlpha = 1;
+  }
+  for (let i=0;i<26;i++){                                      // confetti sparkles
+    const x = (i*97.3)%W, y = ((i*61.7 + bgT*(14+i%5*7))%(H+20))-10;
+    ctx.fillStyle = COLORS[i%4].hex; ctx.globalAlpha = .28;
+    ctx.beginPath(); ctx.arc(x,y,2.2,0,Math.PI*2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  /* gems */
+  const r = gemR();
+  for (const g of S.gems){
+    const x = laneX(g.lane);
+    ctx.save(); ctx.shadowColor = g.star? "#facc15" : COLORS[g.color].hex; ctx.shadowBlur = 18;
+    if (g.star) drawStar(x,g.y,r*1.05,g.spin*0.6);
+    else { drawShape(COLORS[g.color].shape,x,g.y,r,COLORS[g.color].hex,"rgba(255,255,255,.9)");
+           drawShape(COLORS[g.color].shape,x-r*0.28,g.y-r*0.3,r*0.34,"rgba(255,255,255,.55)"); }
+    ctx.restore();
+  }
+  /* catcher prism */
+  const cx = laneX(S.laneX), cy = catcherY(), bob = Math.sin(bgT*6)*3;
+  const fever = S.combo>=FEVER_COMBO && S.mode==="playing";
+  ctx.save();
+  ctx.shadowColor = fever? "#ff4d8d" : COLORS[S.color].hex; ctx.shadowBlur = fever? 34 : 22;
+  /* basket */
+  ctx.beginPath();
+  ctx.moveTo(cx-r*1.5,cy+6); ctx.lineTo(cx+r*1.5,cy+6); ctx.lineTo(cx+r*1.05,cy+r*1.25); ctx.lineTo(cx-r*1.05,cy+r*1.25); ctx.closePath();
+  ctx.fillStyle = "rgba(255,255,255,.14)"; ctx.fill();
+  ctx.lineWidth=4; ctx.strokeStyle = COLORS[S.color].hex; ctx.stroke();
+  drawShape(COLORS[S.color].shape, cx, cy-14+bob, r*0.92, COLORS[S.color].hex, "#ffffff");
+  /* eyes */
+  ctx.fillStyle="#1a0b2e";
+  ctx.beginPath(); ctx.arc(cx-r*0.3,cy-18+bob,r*0.11,0,Math.PI*2); ctx.arc(cx+r*0.3,cy-18+bob,r*0.11,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx,cy-8+bob,r*0.3,0.15*Math.PI,0.85*Math.PI); ctx.lineWidth=3; ctx.strokeStyle="#1a0b2e"; ctx.stroke();
+  ctx.restore();
+  /* next-color hint */
+  const nxt = COLORS[(S.color+1)%COLORS.length];
+  ctx.font = "700 12px system-ui,sans-serif"; ctx.textAlign="center";
+  ctx.fillStyle = "rgba(230,222,255,.85)";
+  ctx.fillText("SHIFT →", cx, cy+r*1.25+22);
+  drawShape(nxt.shape, cx+52, cy+r*1.25+18, 9, nxt.hex, "rgba(255,255,255,.8)");
+  /* particles + floaters */
+  for (const p of S.particles){ ctx.globalAlpha = 1-p.t/p.life; ctx.fillStyle=p.color;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill(); }
+  ctx.globalAlpha = 1; ctx.textAlign="center";
+  for (const f of S.floaters){ ctx.globalAlpha = 1-f.t/f.life;
+    ctx.font = `900 ${f.size}px system-ui,sans-serif`;
+    ctx.lineWidth=4; ctx.strokeStyle="rgba(10,4,32,.8)"; ctx.strokeText(f.text,f.x,f.y);
+    ctx.fillStyle=f.color; ctx.fillText(f.text,f.x,f.y); }
+  ctx.globalAlpha = 1;
+  if (S.flash>0){ ctx.fillStyle=S.flashColor; ctx.globalAlpha=S.flash*0.9; ctx.fillRect(-30,-30,W+60,H+60); ctx.globalAlpha=1; }
+  if (fever){ ctx.strokeStyle=`hsl(${(bgT*220)%360} 95% 65%)`; ctx.lineWidth=6; ctx.strokeRect(3,3,W-6,H-6); }
+  ctx.restore();
+}
+
+/* ---------------- Demo mode (?demo=1): seeded autopilot for previews/video ---------------- */
+const DEMO = new URLSearchParams(location.search).has("demo");
+let demoShiftAt = 0;
+if (DEMO){
+  let seed = 123456789;
+  Math.random = () => { seed = (seed*1103515245 + 12345) % 2147483648; return seed/2147483648; };
+}
+function autopilot(now){
+  if (!DEMO || S.mode!=="playing" || !S.gems.length) return;
+  const target = S.gems.reduce((a,g)=> g.y>a.y? g : a, S.gems[0]);   // lowest gem first
+  if (S.lane < target.lane) move(1); else if (S.lane > target.lane) move(-1);
+  if (!target.star && S.color !== target.color && now > demoShiftAt){
+    shiftColor(); demoShiftAt = now + 170;
+  }
+}
+
+/* ---------------- Main loop ---------------- */
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(0.05,(now-last)/1000); last = now;
+  autopilot(now); update(dt); draw(dt);
+  requestAnimationFrame(frame);
+}
+resize(); updateHUD(); requestAnimationFrame(frame);
+if (DEMO) setTimeout(startGame, 400);
+
+/* Exposed for automated smoke tests */
+window.__prismPanic = { S, COLORS, pointsFor, multiplierFor, rankFor, startGame, move, shiftColor, RUN_SECONDS };
+</script>
+</body>
+</html>
