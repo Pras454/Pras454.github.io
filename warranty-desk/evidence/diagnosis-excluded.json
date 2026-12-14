@@ -1,0 +1,9 @@
+{
+  "document": "service center diagnosis",
+  "product": "Aurora X5 smartphone",
+  "purchase_date": "2026-06-01",
+  "claim_date": "2026-12-10",
+  "months_since_purchase": 6,
+  "fault_found": "Liquid damage indicators triggered, corrosion on mainboard after the phone was dropped in water.",
+  "service_center_conclusion": "Water damage, excluded from warranty coverage."
+}
