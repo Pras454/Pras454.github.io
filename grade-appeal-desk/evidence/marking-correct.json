@@ -1,0 +1,12 @@
+{
+  "document": "marking report",
+  "criterion_scores": {
+    "correctness": 28,
+    "design": 21,
+    "testing": 13,
+    "documentation": 7
+  },
+  "true_sum": 69,
+  "recorded_grade": 69,
+  "feedback": "written feedback given for every criterion, rubric applied as written"
+}
