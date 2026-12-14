@@ -1,0 +1,18 @@
+check2 before {
+  dish: 'Nutella hazelnut spread',
+  evidence_url: '',
+  menu_url: 'https://world.openfoodfacts.org/product/8000500357729/nutella-ferrero',
+  restriction: 'vegan',
+  status: 'open',
+  verdict: ''
+}
+cancel_check tx 0x6bb21fe9657dbcf5865ffa99bdc713ca40a1c8d39682280a73c946aed8ac6090
+check2 after {
+  dish: 'Nutella hazelnut spread',
+  evidence_url: '',
+  menu_url: 'https://world.openfoodfacts.org/product/8000500357729/nutella-ferrero',
+  restriction: 'vegan',
+  status: 'cancelled',
+  verdict: ''
+}
+total 6
