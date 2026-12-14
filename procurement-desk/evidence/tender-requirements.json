@@ -1,0 +1,6 @@
+{
+  "document": "tender requirements",
+  "budget_usd": 20000,
+  "mandatory": "Valid business licence, ISO 9001 certification, delivery within 60 days.",
+  "award": "Award when all mandatory requirements are met and price is at or below the 20000 USD budget. Shortlist for negotiation when mandatory requirements are met but price is above budget by up to 25 percent or a client reference is missing. Reject when a mandatory requirement fails or price exceeds budget by more than 25 percent."
+}
