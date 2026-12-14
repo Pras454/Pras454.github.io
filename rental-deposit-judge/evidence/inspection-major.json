@@ -1,0 +1,23 @@
+{
+  "document": "move-out inspection report",
+  "property": "Unit 4B furnished apartment",
+  "damage_beyond_normal_wear": "broken washing machine motor and damaged sofa",
+  "cleaning_needed": "deep cleaning",
+  "items_returned": "keys returned, washing machine damaged",
+  "unpaid_rent_usd": 600,
+  "charges": [
+    {
+      "item": "washing machine repair",
+      "amount_usd": 650
+    },
+    {
+      "item": "sofa repair",
+      "amount_usd": 300
+    },
+    {
+      "item": "unpaid rent",
+      "amount_usd": 600
+    }
+  ],
+  "documented_deductible_charges_usd": 1550
+}
