@@ -1,0 +1,7 @@
+{
+  "document": "platform moderation policy",
+  "remove": "Remove content that targets a named person with slurs, threats of violence, or repeated abuse. Remove accounts impersonating a brand to solicit money.",
+  "label": "Add a warning label, do not remove, when a post makes an unverified health or science claim but gives no harmful instruction.",
+  "keep": "Keep clearly labelled satire and opinion that does not target a person with abuse. Keep documented journalism or educational reporting that quotes abusive content to report on it, with context.",
+  "appeal": "A creator may appeal once with new context evidence; if the new evidence shows a policy exception such as journalism, the appeal verdict replaces the enforcement outcome."
+}
