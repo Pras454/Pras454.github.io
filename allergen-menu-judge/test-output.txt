@@ -1,0 +1,42 @@
+contract 0xB23EE714e0144Ad57658884C7f83dDFBE43cAa9a
+total before 0
+create_check tx 0x974b218b02ca83dbc4260d19f7decd4a0a73b25de4d4e8fec799b226f225821a
+create_check tx 0xb5d735157845ff3c806bbcaebb2d582564dcb0415d433528ed2a7f1dc51caa91
+create_check tx 0xcffc6997954013b0da1506439714d12b166459b4c71d53df8b8c1be73f4f2c2e
+add_evidence tx 0x4ca4e38ce353c32c038ae85c0795ecaa09f5434313c4e67eea0b0e15c9667ed7
+resolve_check tx 0xe67cbf10bf7deb15e6eff8fe3bebebcc0be30236be04e73dd8146d5907857c50
+check0 {
+  dish: 'Evian mineral water',
+  evidence_url: '',
+  menu_url: 'https://world.openfoodfacts.org/product/3068320109596/evian-mineral-water',
+  restriction: 'gluten_free',
+  status: 'resolved',
+  verdict: 'inconclusive'
+}
+resolve_check tx 0x064a70cee3f6c0f7bcd93ad381efda7cbd5760239bcb1c4903219ad6b5b83019
+GenLayer RPC error (gen_call): Server busy: all 8 execution slots occupied, retry later
+file:///home/hatch/workspace/genlayer/builder2/node_modules/viem/_esm/utils/buildRequest.js:76
+                        throw new JsonRpcVersionUnsupportedError(err);
+                              ^
+
+JsonRpcVersionUnsupportedError: Version of JSON-RPC protocol is not supported.
+
+Details: Server busy: all 8 execution slots occupied, retry later
+Version: viem@2.58.13
+    at withRetry.delay.count.count (file:///home/hatch/workspace/genlayer/builder2/node_modules/viem/_esm/utils/buildRequest.js:76:31)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async attemptRetry (file:///home/hatch/workspace/genlayer/builder2/node_modules/viem/_esm/utils/promise/withRetry.js:27:30) {
+  details: 'Server busy: all 8 execution slots occupied, retry later',
+  docsPath: undefined,
+  metaMessages: undefined,
+  shortMessage: 'Version of JSON-RPC protocol is not supported.',
+  version: '2.58.13',
+  code: -32006,
+  [cause]: {
+    code: -32006,
+    message: 'Server busy: all 8 execution slots occupied, retry later',
+    data: { retry_after_seconds: 2 }
+  }
+}
+
+Node.js v24.22.1
