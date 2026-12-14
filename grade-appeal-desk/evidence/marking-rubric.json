@@ -1,0 +1,11 @@
+{
+  "document": "marking report",
+  "criterion_scores": {
+    "correctness": 18,
+    "design": 12,
+    "testing": 8,
+    "documentation": 4
+  },
+  "recorded_grade": 42,
+  "evidence": "the submitted project passes all 40 published tests and implements every required feature, which the rubric defines as full correctness marks, yet correctness was scored 18 of 40 with no explanation and no feedback"
+}
