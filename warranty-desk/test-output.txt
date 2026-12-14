@@ -1,0 +1,56 @@
+contract 0x7F7664EcDDC2d837D9eF39676Ea144Ba37F11329
+total before 0
+create_claim tx 0xfa23808c7a4b310b5cba1aee2ee7f5abd286353ab656ad89097eb16fb90cfa31
+create_claim tx 0x126f59167e37be90d7069e05af330ddf9c222692096bdc5e33a47c637bc30f75
+create_claim tx 0xf41db27da5960e522379db93b39f99a84f2bd0abbca7234e90e6141c710c1369
+create_claim tx 0xa4d0a29541a8946e8cbaf4097d26f01ae8f9fb215e54d9bae0cddc1f3217ddc5
+create_claim tx 0xc365f4e546b71b8905aaccab9b414a0fce4896675638569ec02417bacbaddd67
+add_evidence tx 0x7935c4d1da7dac46e86240e05d025d1551f20d3b5bdb10334c47a7426ccc5bea
+add_evidence tx 0x5ebe90f798460cc2432bd4bf5ae59ccfa86dc617602d86a350de27f673e8bdb1
+add_evidence tx 0x63c58f33f75b95bf3c561378da0d0b2210c4f6a22a95e85e4f6c3b2080650cd9
+resolve_claim tx 0xeaeb75d566246011daaa10f46c9315914042ae12fe923a15ddaef7cbe1ea377a
+claim0 {
+  claim_type: 'battery',
+  evidence_url: 'https://pras454.github.io/warranty-desk/evidence/diagnosis-repair.json',
+  product: 'Aurora X5 smartphone',
+  status: 'resolved',
+  terms_url: 'https://pras454.github.io/warranty-desk/evidence/warranty-terms.json',
+  verdict: 'covered_repair'
+}
+resolve_claim tx 0xc6ef6a325bd337b95437b5c6a8467b134fdf705374980d04092f8e393a3a9402
+claim1 {
+  claim_type: 'defect',
+  evidence_url: 'https://pras454.github.io/warranty-desk/evidence/diagnosis-replacement.json',
+  product: 'Aurora X5 smartphone',
+  status: 'resolved',
+  terms_url: 'https://pras454.github.io/warranty-desk/evidence/warranty-terms.json',
+  verdict: 'covered_replacement'
+}
+resolve_claim tx 0x53a6a2772471818329254bd97802d9c7f45c060748e6dea636f175ce76281344
+claim2 {
+  claim_type: 'water_damage',
+  evidence_url: 'https://pras454.github.io/warranty-desk/evidence/diagnosis-excluded.json',
+  product: 'Aurora X5 smartphone',
+  status: 'resolved',
+  terms_url: 'https://pras454.github.io/warranty-desk/evidence/warranty-terms.json',
+  verdict: 'not_covered'
+}
+resolve_claim tx 0xfa9524c92d7e0b16a527fe460a7fdc2577eb2decb98b0a06dfd018b0afafca88
+claim3 {
+  claim_type: 'screen',
+  evidence_url: '',
+  product: 'Aurora X5 smartphone',
+  status: 'resolved',
+  terms_url: 'https://pras454.github.io/warranty-desk/evidence/warranty-terms.json',
+  verdict: 'inconclusive'
+}
+cancel_claim tx 0x9f90233a0627cad2bc7e23ea025cad587407f9941e34bc8cc1bfa5b246457722
+claim4 {
+  claim_type: 'accidental_damage',
+  evidence_url: '',
+  product: 'Aurora X5 smartphone',
+  status: 'cancelled',
+  terms_url: 'https://pras454.github.io/warranty-desk/evidence/warranty-terms.json',
+  verdict: ''
+}
+total after 5
