@@ -1,0 +1,6 @@
+{
+  "document": "service center diagnosis",
+  "days_since_purchase": 9,
+  "fault_found": "Dead on arrival, mainboard fault, not repairable.",
+  "conclusion": "Replacement unit required."
+}
