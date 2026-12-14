@@ -1,0 +1,9 @@
+{
+  "document": "supplier bid",
+  "supplier": "PT Sinar Komputer",
+  "price_usd": 18500,
+  "licence": "valid",
+  "iso_9001": "certified",
+  "delivery_days": 30,
+  "references": "three school contracts"
+}
