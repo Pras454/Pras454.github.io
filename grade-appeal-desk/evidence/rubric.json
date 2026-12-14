@@ -1,0 +1,6 @@
+{
+  "document": "assessment rubric and appeal rules",
+  "assessment": "Data Structures final project, total 100 points",
+  "criteria": "Correctness 40 points, design 30 points, testing 20 points, documentation 10 points. The recorded grade must equal the sum of the four criterion scores.",
+  "appeal_rules": "If criterion scores were added or recorded incorrectly, the grade is corrected to the true sum. If the marking report shows the work meets higher criteria than the score given, or required feedback is missing, a second marker must regrade. If the criterion scores sum to the recorded grade and the rubric was applied as written, the grade stands."
+}
