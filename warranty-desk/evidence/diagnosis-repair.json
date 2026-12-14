@@ -1,0 +1,9 @@
+{
+  "document": "service center diagnosis",
+  "product": "Aurora X5 smartphone",
+  "purchase_date": "2026-06-01",
+  "claim_date": "2026-12-10",
+  "months_since_purchase": 6,
+  "fault_found": "Battery swelling and rapid discharge in normal use; no liquid or impact damage found.",
+  "service_center_conclusion": "Battery defect, repairable by battery replacement under warranty."
+}
