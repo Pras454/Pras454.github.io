@@ -1,0 +1,56 @@
+contract 0xD051CbA0d006c592B0fc319297e1DbDBa540808D
+total before 0
+create_application tx 0xbd85de26fb9c4e4e032cd41cac9e1fbac4c7bc33cb783684547f7bfaae182889
+create_application tx 0x50b9f87c7f1f7752074b4a23e15e819acd2e2bd5b55e6b6c5637926675d6d61a
+create_application tx 0x2d4f6039bab06ea97752d41e853f524ce443abbb56d541c61ac95cd89f630a04
+create_application tx 0xf014cbcabc37a06e0f190716725ad2e84ae99f3f82b9039e757e2eef3e121f94
+create_application tx 0xa94275207d06a07448bb27e0c7567d9deeba1532dfdedf805df3648c1bacfd9f
+add_evidence tx 0xfa985f98cddb855f384fe63bc71adb4225c3ded66bab3f380f1da65f6b8b229c
+add_evidence tx 0xb9a4c11472cea807bcf0fd64a3118f4af3726ec1b75dfa6b2fcc5e1c9e30a47b
+add_evidence tx 0xa1c2e3f305b6c20f8b4ddbe2e8e65e8fbe7f195e489a74097300e7572eba167d
+resolve_application tx 0x9295df1b2440c58bede49628b3b2d480b0c528ecce0815c4b534fd7e8ab144f9
+case0 {
+  business: 'Sate stall pitch 12',
+  evidence_url: 'https://pras454.github.io/permit-desk/evidence/dossier-complete.json',
+  permit_type: 'food_stall',
+  rules_url: 'https://pras454.github.io/permit-desk/evidence/permit-rules.json',
+  status: 'resolved',
+  verdict: 'eligible'
+}
+resolve_application tx 0x15622eee80d99e4b5fd1ca09a0f65c97c1273b35ba9128fc5aacd9212d6b4feb
+case1 {
+  business: 'Noodle stall pitch 9',
+  evidence_url: 'https://pras454.github.io/permit-desk/evidence/dossier-pending.json',
+  permit_type: 'food_stall',
+  rules_url: 'https://pras454.github.io/permit-desk/evidence/permit-rules.json',
+  status: 'resolved',
+  verdict: 'eligible_with_conditions'
+}
+resolve_application tx 0x309adaad75685a7446873d29c79032175b52b725526b7a239fafb0e4d3536c14
+case2 {
+  business: 'Motorcycle repair workshop',
+  evidence_url: 'https://pras454.github.io/permit-desk/evidence/dossier-prohibited.json',
+  permit_type: 'workshop',
+  rules_url: 'https://pras454.github.io/permit-desk/evidence/permit-rules.json',
+  status: 'resolved',
+  verdict: 'not_eligible'
+}
+resolve_application tx 0xb9b4f9d9169492d1b9249bd86ed294ec9dcdb24f3bf8837fa003c42f1027dba9
+case3 {
+  business: 'Sate stall pitch 12',
+  evidence_url: '',
+  permit_type: 'food_stall',
+  rules_url: 'https://pras454.github.io/permit-desk/evidence/permit-rules.json',
+  status: 'resolved',
+  verdict: 'inconclusive'
+}
+cancel_application tx 0xba14cd66fa2ce3320c1b305fb21fd653e14d514574100a0f2c9d28ccbe9edd82
+case4 {
+  business: 'Home bakery',
+  evidence_url: '',
+  permit_type: 'home_business',
+  rules_url: 'https://pras454.github.io/permit-desk/evidence/permit-rules.json',
+  status: 'cancelled',
+  verdict: ''
+}
+total after 5
