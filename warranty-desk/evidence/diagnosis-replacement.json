@@ -1,0 +1,9 @@
+{
+  "document": "service center diagnosis",
+  "product": "Aurora X5 smartphone",
+  "purchase_date": "2026-12-01",
+  "claim_date": "2026-12-10",
+  "days_since_purchase": 9,
+  "fault_found": "Unit dead on arrival: does not power on, mainboard fault confirmed, not repairable.",
+  "service_center_conclusion": "Dead on arrival within 30 days, replacement unit required."
+}
