@@ -1,0 +1,1 @@
+{"author":"","dependencies":{"genlayer-js":"^2.2.0"},"description":"AllergenMenuJudge GenLayer Intelligent Contract: on-chain dietary-safety verdict from public menu/ingredient pages with consensus resolve lifecycle","keywords":[],"license":"ISC","main":"index.js","name":"allergen-menu-judge","scripts":{"deploy":"node deploy.mjs","test":"node test.mjs"},"version":"1.0.0"}
