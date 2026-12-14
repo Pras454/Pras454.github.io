@@ -10,7 +10,7 @@ JANGAN pakai root Pras454.github.io sebagai Evidence/GitHub (duplikat ditolak, t
 
 ## Urutan isi dari atas
 1. Application Date: biarkan.
-2. **01 Identity — Choose logo**: upload `logo.png` paket ini (512x512 PNG, 12502 byte, syarat 128-2048 px maks 2 MB — lolos).
+2. **01 Identity — Choose logo**: upload `logo.png` paket ini (512x512 PNG, 12193 byte, syarat 128-2048 px maks 2 MB — lolos).
 3. **Project Name**: Field 1. **Primary Tag**: Dispute Resolution (terbukti ada di dropdown live). **Tag 1**: Evidence Assessment. **Tag 2**: Oracle Verification (bila opsi persis tidak ada, ambil topik terdekat dari yang muncul).
 4. **02 One-liner**: Field 2 (137/180). **03 Description**: Field 3 (964/1000). **04 Demo URL**: KOSONGKAN.
 5. **05 How-to**: Step 01 Field 4-5, Add another step, Step 02 Field 6-7, Add another step, Step 03 Field 8-9.
@@ -99,6 +99,6 @@ Resolve not_eligible tx: 0x309adaad75685a7446873d29c79032175b52b725526b7a239fafb
 Resolve inconclusive tx: 0xb9b4f9d9169492d1b9249bd86ed294ec9dcdb24f3bf8837fa003c42f1027dba9
 Cancel tx: 0xba14cd66fa2ce3320c1b305fb21fd653e14d514574100a0f2c9d28ccbe9edd82
 Agent wallet: 0x7938801e593FFfab846179728591fcaaAE546fc6
-Logo: logo.png 512x512, 12502 byte.
+Logo: logo.png 512x512, 12193 byte.
 
 Kejujuran karya: produk baru domain kelayakan izin usaha kecil (permit rules + dossier) (kontrak PermitEligibilityJudge + frontend PermitDesk), bukan submit ulang WarrantyDesk/MilestoneDesk/AppealDesk/DeliveryProof/PriceGuard/AllergenMenu/RentalDeposit/TravelRefund. Bukti uji dokumen JSON contoh di repo sendiri, dinyatakan di README. AI assistance disclosed di Description.
