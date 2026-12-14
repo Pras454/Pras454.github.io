@@ -1,0 +1,5 @@
+{
+  "document": "revised delivery report on appeal",
+  "new_evidence": "The missing confirmation email was fixed and re-tested: catalogue loads, checkout test payment completes, and the confirmation email now arrives. All three acceptance criteria verified working on the staging URL.",
+  "acceptance_check": "All three criteria now met."
+}
