@@ -1,0 +1,11 @@
+{
+  "document": "marking report",
+  "criterion_scores": {
+    "correctness": 28,
+    "design": 20,
+    "testing": 12,
+    "documentation": 6
+  },
+  "recorded_grade": 66,
+  "note": "Scores sum to 66, recorded correctly, marking matches rubric."
+}
