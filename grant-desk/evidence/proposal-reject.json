@@ -1,0 +1,8 @@
+{
+  "document": "grant proposal",
+  "project": "Closed-source proprietary trading bot for the applicant's own fund",
+  "budget_usd": 5000,
+  "milestones": "Month 1 launch",
+  "metrics": "applicant profit",
+  "note": "No public benefit, code stays closed and commercial."
+}
