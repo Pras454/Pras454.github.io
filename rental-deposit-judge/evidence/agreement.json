@@ -1,0 +1,12 @@
+{
+  "document": "rental agreement",
+  "property": "Unit 4B furnished apartment",
+  "deposit_amount_usd": 1000,
+  "deduction_rules": "Deposit is refunded in full if the move-out inspection shows no damage beyond normal wear, the unit is clean, all listed items and keys are returned, and no rent is unpaid. Documented repair, cleaning, missing-item, or unpaid-rent charges are deducted from the deposit. If documented deductible charges meet or exceed 1000 USD, the whole deposit is forfeited.",
+  "listed_items": [
+    "2 keys",
+    "sofa",
+    "table",
+    "washing machine"
+  ]
+}
