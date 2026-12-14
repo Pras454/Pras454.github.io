@@ -1,0 +1,8 @@
+{
+  "document": "grant proposal",
+  "project": "Open-source flood-map toolkit for villages",
+  "budget_usd": 4500,
+  "milestones": "Month 1 data import, month 2 public map, month 3 training",
+  "metrics": "20 villages onboarded, map accuracy reported monthly",
+  "licence": "MIT, public repository"
+}
