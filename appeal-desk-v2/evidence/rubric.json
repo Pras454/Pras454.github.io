@@ -1,0 +1,6 @@
+{
+  "document": "assessment rubric and appeal rules",
+  "criteria": "Correctness 40, design 30, testing 20, documentation 10; total 100.",
+  "rules": "If criterion scores sum to more than the recorded grade, the grade is raised to the correct sum. If marking matches the rubric, the grade is upheld. If work was scored against criteria that are not in this rubric, a full regrade is required.",
+  "appeal": "A student may appeal once with a second-marker report; the appeal verdict is recorded separately."
+}
