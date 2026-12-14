@@ -1,0 +1,15 @@
+{
+  "document": "move-out inspection report",
+  "property": "Unit 4B furnished apartment",
+  "damage_beyond_normal_wear": "one stained carpet section",
+  "cleaning_needed": "professional carpet cleaning",
+  "items_returned": "all listed items and both keys returned",
+  "unpaid_rent_usd": 0,
+  "charges": [
+    {
+      "item": "carpet cleaning",
+      "amount_usd": 120
+    }
+  ],
+  "documented_deductible_charges_usd": 120
+}
