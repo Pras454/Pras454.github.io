@@ -1,0 +1,42 @@
+contract 0xB23EE714e0144Ad57658884C7f83dDFBE43cAa9a
+total before 3
+check1 from first run {
+  dish: 'Nutella hazelnut spread',
+  evidence_url: 'https://uk-gd.openfoodfacts.org/product/8000500278802/nutella-ferrero',
+  menu_url: 'https://world.openfoodfacts.org/product/8000500357729/nutella-ferrero',
+  restriction: 'nut_free',
+  status: 'resolved',
+  verdict: 'unsafe'
+}
+create_check tx 0x181a205b0bc49e4c1f32f95a33d7bdabb5f80768b3b9ee65c802b68b509d9c09
+create_check tx 0xcd042b75d769aa2233da249abc1d9a6bf22bbba293e72e32be0eb897508c3ae4
+create_check tx 0x26b27558149b41ca84d6f51c92c62609f38e806ca9861b873d14556d5a1e754e
+add_evidence tx 0xd12224c80e35e3485f243f7ea8ae8245791747f27bb7100dd3c215b89202ad21
+resolve_check tx 0x54350ef7c4b34402f30cc805a91e12b573f1208888f0dcf06c2a1464dd716e74
+check3 {
+  dish: 'Evian mineral water',
+  evidence_url: '',
+  menu_url: 'https://world.openfoodfacts.org/api/v2/product/3068320109596.json?fields=product_name,ingredients_text,allergens_tags,labels_tags',
+  restriction: 'gluten_free',
+  status: 'resolved',
+  verdict: 'safe'
+}
+resolve_check tx 0xcd0dd1c79f24c9b474524187b72fa0adc1c6ca76b74a124cd42e58c33f47fbdc
+check4 {
+  dish: 'Nutella hazelnut spread',
+  evidence_url: 'https://world.openfoodfacts.org/api/v2/product/8000500278802.json?fields=product_name,ingredients_text,allergens_tags,labels_tags',
+  menu_url: 'https://world.openfoodfacts.org/api/v2/product/8000500357729.json?fields=product_name,ingredients_text,allergens_tags,labels_tags',
+  restriction: 'nut_free',
+  status: 'resolved',
+  verdict: 'unsafe'
+}
+cancel_check tx 0xe121c05e891d2a0a071ccb3183bc0ac9e47402e7f3e100c7bc6202efa3e208e9
+check5 {
+  dish: 'Nutella hazelnut spread',
+  evidence_url: '',
+  menu_url: 'https://world.openfoodfacts.org/api/v2/product/8000500357729.json?fields=product_name,ingredients_text,allergens_tags,labels_tags',
+  restriction: 'vegan',
+  status: 'cancelled',
+  verdict: ''
+}
+total after 6
