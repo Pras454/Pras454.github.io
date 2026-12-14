@@ -1,0 +1,9 @@
+{
+  "document": "supplier bid",
+  "supplier": "UD Cepat Murah",
+  "price_usd": 15000,
+  "licence": "valid",
+  "iso_9001": "not certified",
+  "delivery_days": 20,
+  "note": "No ISO 9001 certification, a mandatory requirement."
+}
