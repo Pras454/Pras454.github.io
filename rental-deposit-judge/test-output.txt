@@ -1,0 +1,56 @@
+contract 0xfb8BB5C4b6C56b2B5715AAF331f5e80289C9C5C4
+total before 0
+create_case tx 0xb666f1717e3083ad84ee982aaa8949b1b0e2f6a1c4cb5335c6771e863b9ba4f0
+create_case tx 0x3feca5b891859c82d7e54558f061d8451b385a8ad592b8fc40dfb22373c2cdd9
+create_case tx 0x3b669600556ffde82890b5f8b145ff13355b79bab25135bc4d3c853392ab3dfc
+create_case tx 0xaa9cac2ee1652e77ccf87c43f321159bee1de58f4f7a196e1afc5d479491fc66
+create_case tx 0xcb4321fcf89e091d315681d3c2c5e1279dba788e5729c1140ca9624ab81d2e05
+add_evidence tx 0x65e14dcd3378eef7d56ecf2b955a65da891c5793ff562dc816b76cb24f78d2b2
+add_evidence tx 0xc4f4e54496904f29e66dd1fdd5ae8c1c504de1a17229160fcaa700d95196bfd3
+add_evidence tx 0xed6d3a112eafb60df5d37acba7b71dfba1dd9e5290e7c4f49c300846d801bef6
+resolve_case tx 0xe18c6c015725f80e70dac63f787aed941255014bd6f181ed3c7fbc096c0f920d
+case0 {
+  agreement_url: 'https://pras454.github.io/rental-deposit-judge/evidence/agreement.json',
+  dispute_type: 'damage',
+  evidence_url: 'https://pras454.github.io/rental-deposit-judge/evidence/inspection-clean.json',
+  property: 'Unit 4B furnished apartment',
+  status: 'resolved',
+  verdict: 'refund_full'
+}
+resolve_case tx 0x024bbbb3e719fe9ec453099e08e8a52ca15357f4b452491f779bf3be8cd89a58
+case1 {
+  agreement_url: 'https://pras454.github.io/rental-deposit-judge/evidence/agreement.json',
+  dispute_type: 'cleaning',
+  evidence_url: 'https://pras454.github.io/rental-deposit-judge/evidence/inspection-minor.json',
+  property: 'Unit 4B furnished apartment',
+  status: 'resolved',
+  verdict: 'refund_partial'
+}
+resolve_case tx 0x95956347876548164236b787afe6dc182457bb121568ff87963b58e7ebf855c0
+case2 {
+  agreement_url: 'https://pras454.github.io/rental-deposit-judge/evidence/agreement.json',
+  dispute_type: 'unpaid_rent',
+  evidence_url: 'https://pras454.github.io/rental-deposit-judge/evidence/inspection-major.json',
+  property: 'Unit 4B furnished apartment',
+  status: 'resolved',
+  verdict: 'forfeit'
+}
+resolve_case tx 0xdef003f9b57a6a2a360614fa0a85fa6ce3862a575549c956f410da302c697f72
+case3 {
+  agreement_url: 'https://pras454.github.io/rental-deposit-judge/evidence/agreement.json',
+  dispute_type: 'damage',
+  evidence_url: '',
+  property: 'Unit 4B furnished apartment',
+  status: 'resolved',
+  verdict: 'inconclusive'
+}
+cancel_case tx 0x8d87b2098c734d8e6f52b78eb393677ee823fcde43e4d3b6f6a7a50ed078cf06
+case4 {
+  agreement_url: 'https://pras454.github.io/rental-deposit-judge/evidence/agreement.json',
+  dispute_type: 'missing_items',
+  evidence_url: '',
+  property: 'Unit 4B furnished apartment',
+  status: 'cancelled',
+  verdict: ''
+}
+total after 5
