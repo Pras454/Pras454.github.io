@@ -1,0 +1,56 @@
+contract 0x3c52f485D67A8A4E411A63e7c6d88076Eb3db85a
+total before 0
+create_appeal tx 0x088cee547fb3459ebd3865efe05b0e04f42314659da218d632f9ae1b760e19fa
+create_appeal tx 0x1ecda8f0777277f547f02c41d3efc4dd105020deb65086c7c5eb6dbed7fb72df
+create_appeal tx 0x49a0fd5a537bb210f067b2b5e46621ab840dc2233ef0cddbfdb7faa52f52a58f
+create_appeal tx 0x5021fb00afaab49ac408ad2ae40ac91417ea0a1b5133cb991190b771af6b64c7
+create_appeal tx 0x68f764058352c7206da64717662da977491f6f74203263c1798776c9559f0a78
+add_evidence tx 0xdf36c169911fd6bd6c9ff795d2053561dfb9c79fc0d2983b1310ea76477f53fd
+add_evidence tx 0xb53932b8c54e93cec6a5da8112b18d39904fa4d97c5bf3eb31b8413c0edf0e0a
+add_evidence tx 0x0a4aaa9a6c5461717cdd6b36446b34fa9ca76e6f7c5e375adb8a1c1aaef4436e
+resolve_appeal tx 0xd8a2270e6c6c37e0f4c7fac7ee16859145326b3f57a8041e315ad15be8369032
+case0 {
+  appeal_type: 'marking_error',
+  course: 'Data Structures final project',
+  evidence_url: 'https://pras454.github.io/grade-appeal-desk/evidence/marking-arithmetic.json',
+  rules_url: 'https://pras454.github.io/grade-appeal-desk/evidence/rubric.json',
+  status: 'resolved',
+  verdict: 'grade_raised'
+}
+resolve_appeal tx 0xc8577c269a3b0e7b047c51a253924b77c536224337a3b03eff8aa9b5fcfe9d1d
+case1 {
+  appeal_type: 'marking_error',
+  course: 'Data Structures final project',
+  evidence_url: 'https://pras454.github.io/grade-appeal-desk/evidence/marking-correct.json',
+  rules_url: 'https://pras454.github.io/grade-appeal-desk/evidence/rubric.json',
+  status: 'resolved',
+  verdict: 'grade_upheld'
+}
+resolve_appeal tx 0x481c138d88c26608458a7df2ab7e977c2b9df8dad9b02ad8583a18aba808f5f3
+case2 {
+  appeal_type: 'rubric_misapplied',
+  course: 'Data Structures final project',
+  evidence_url: 'https://pras454.github.io/grade-appeal-desk/evidence/marking-rubric.json',
+  rules_url: 'https://pras454.github.io/grade-appeal-desk/evidence/rubric.json',
+  status: 'resolved',
+  verdict: 'regrade_required'
+}
+resolve_appeal tx 0xd533325db955ab20a3ce4da314954367793e07cde4ec27b8d8a29a653c069360
+case3 {
+  appeal_type: 'missing_feedback',
+  course: 'Data Structures final project',
+  evidence_url: '',
+  rules_url: 'https://pras454.github.io/grade-appeal-desk/evidence/rubric.json',
+  status: 'resolved',
+  verdict: 'inconclusive'
+}
+cancel_appeal tx 0x98f33ea4d6a2df97fbbd46f3d9ef8c5209cb9bf3abcd29a98eaf06603ae59d8a
+case4 {
+  appeal_type: 'late_penalty',
+  course: 'Data Structures final project',
+  evidence_url: '',
+  rules_url: 'https://pras454.github.io/grade-appeal-desk/evidence/rubric.json',
+  status: 'cancelled',
+  verdict: ''
+}
+total after 5
