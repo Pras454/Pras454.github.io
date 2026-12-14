@@ -1,0 +1,6 @@
+{
+  "document": "loss adjuster report",
+  "event": "A pipe burst suddenly overnight, flooding the kitchen.",
+  "repair_cost_usd": 2000,
+  "cause": "sudden burst pipe, no prior leak"
+}
