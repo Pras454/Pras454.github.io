@@ -10,7 +10,7 @@ JANGAN pakai root Pras454.github.io sebagai Evidence/GitHub (duplikat ditolak, t
 
 ## Urutan isi dari atas
 1. Application Date: biarkan.
-2. **01 Identity — Choose logo**: upload `logo.png` paket ini (512x512 PNG, 11534 byte, syarat 128-2048 px maks 2 MB — lolos).
+2. **01 Identity — Choose logo**: upload `logo.png` paket ini (512x512 PNG, 11378 byte, syarat 128-2048 px maks 2 MB — lolos).
 3. **Project Name**: Field 1. **Primary Tag**: Dispute Resolution (terbukti ada di dropdown live). **Tag 1**: Evidence Assessment. **Tag 2**: Appeal Review (bila opsi persis tidak ada, ambil topik terdekat dari yang muncul).
 4. **02 One-liner**: Field 2 (143/180). **03 Description**: Field 3 (927/1000). **04 Demo URL**: KOSONGKAN.
 5. **05 How-to**: Step 01 Field 4-5, Add another step, Step 02 Field 6-7, Add another step, Step 03 Field 8-9.
@@ -99,6 +99,6 @@ Resolve regrade_required tx: 0x481c138d88c26608458a7df2ab7e977c2b9df8dad9b02ad85
 Resolve inconclusive tx: 0xd533325db955ab20a3ce4da314954367793e07cde4ec27b8d8a29a653c069360
 Cancel tx: 0x98f33ea4d6a2df97fbbd46f3d9ef8c5209cb9bf3abcd29a98eaf06603ae59d8a
 Agent wallet: 0x7938801e593FFfab846179728591fcaaAE546fc6
-Logo: logo.png 512x512, 11534 byte.
+Logo: logo.png 512x512, 11378 byte.
 
 Kejujuran karya: produk baru domain sengketa nilai akademik (rubric + marking report) (kontrak GradeAppealJudge + frontend AppealDesk), bukan submit ulang WarrantyDesk/MilestoneDesk/PermitDesk/DeliveryProof/PriceGuard/AllergenMenu/RentalDeposit/TravelRefund. Bukti uji dokumen JSON contoh di repo sendiri, dinyatakan di README. AI assistance disclosed di Description.
