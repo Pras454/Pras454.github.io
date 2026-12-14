@@ -1,0 +1,8 @@
+{
+  "document": "freelance milestone terms",
+  "amount": "USD 800 held in escrow",
+  "deadline": "2026-12-10",
+  "acceptance_criteria": "Catalogue loads, a test card payment completes checkout, and the confirmation email arrives, all on the staging URL.",
+  "payment_rules": "Release the full USD 800 if all criteria are met by the deadline. Release USD 500 partial if catalogue and checkout work but a minor item such as the confirmation email is missing. Withhold entirely if nothing usable is delivered or checkout does not work.",
+  "appeal": "Either side may appeal once with a revised delivery report; the appeal verdict is recorded separately."
+}
