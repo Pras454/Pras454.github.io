@@ -9,7 +9,7 @@ document.getElementById("d").onclick=async()=>{try{
  const acc=await window.ethereum.request({method:"eth_requestAccounts"});
  const account=acc[0];
  if(account.toLowerCase()!=="0xc23633e60a025a4e941c20f0ec2d46ed167b9f0b")throw new Error("Wallet salah: "+account);
- try{await window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x1079"}]})}catch(e){if(e.code===4902){await window.ethereum.request({method:"wallet_addEthereumChain",params:[{chainId:"0x1079",chainName:"GenLayer Clarke",nativeCurrency:{name:"GEN",symbol:"GEN",decimals:18},rpcUrls:["https://rpc.testnet-chain.genlayer.com"],blockExplorerUrls:["https://scan.testnet-chain.genlayer.com"]}]});}else throw e;}
+ try{await window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x107d"}]})}catch(e){if(e.code===4902){await window.ethereum.request({method:"wallet_addEthereumChain",params:[{chainId:"0x107d",chainName:"GenLayer Clarke",nativeCurrency:{name:"GEN",symbol:"GEN",decimals:18},rpcUrls:["https://rpc.testnet-chain.genlayer.com"],blockExplorerUrls:["https://scan.testnet-chain.genlayer.com"]}]});}else throw e;}
  const client=createClient({chain:testnetClarke,account,provider:window.ethereum});
  say("Setujui deploy di MetaMask, satu kali saja...");
  let fees;try{const est=await client.estimateTransactionFees();fees={distribution:est.distribution,feeValue:est.feeValue}}catch(e){}
