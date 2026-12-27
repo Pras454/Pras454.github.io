@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignQueue — ASL public service desk</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+  body { margin: 0 auto; max-width: 880px; padding: 1rem; line-height: 1.5; }
+  .banner { border: 3px solid #b45309; padding: .75rem 1rem; border-radius: .5rem; font-weight: 600; }
+  section { border: 2px solid currentColor; border-radius: .75rem; padding: 1rem; margin-top: 1rem; }
+  button, select, textarea, input[type="text"] { font-size: 1.1rem; padding: .6rem 1rem; margin: .25rem; border-radius: .5rem; }
+  button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible { outline: 4px solid #2563eb; outline-offset: 2px; }
+  button:disabled { opacity: .45; }
+  .big { font-size: 1.6rem; font-weight: 700; }
+  .conf { font-size: .95rem; opacity: .8; }
+  textarea, input[type="text"] { width: 100%; box-sizing: border-box; }
+  pre { white-space: pre-wrap; border: 1px dashed currentColor; padding: .75rem; border-radius: .5rem; }
+  fieldset { border-radius: .5rem; margin-top: .5rem; }
+  fieldset label { display: inline-block; margin-right: 1rem; }
+  #queue-list li { margin: .5rem 0; }
+  video { max-width: 100%; }
+</style>
+</head>
+<body>
+<h1>SignQueue</h1>
+<p>Check in and talk with a public service desk in ASL. For ASL contexts; this does not read BISINDO or other sign languages.</p>
+<!-- Mode label is set from the server response (GET /api/mode, refreshed
+     on every /api call) — never hardcoded here, so it cannot lag behind
+     the server's real mock/live mode. -->
+<p class="banner" id="mode-banner" role="status">Checking server mode… do not treat anything here as a live result until the server mode is confirmed.</p>
+<p><button id="mode-retry" type="button">Re-check server mode</button></p>
+<section aria-labelledby="visitor-h">
+  <h2 id="visitor-h">Visitor (Deaf) → staff</h2>
+  <p id="visitor-intro">In mock mode, pick an example scenario. In live mode,
+  choose a short signing video (max 30 seconds, landscape, upper body in frame)
+  and it is sent to this server for recognition.</p>
+  <div id="scenarios"></div>
+  <p class="conf" id="scenario-note"></p>
+  <p><label for="upload">…or choose a signing video file</label><br>
+  <input id="upload" type="file" accept="video/mp4,video/webm,video/quicktime"></p>
+  <p id="upload-status" aria-live="polite"></p>
+  <div id="transcript" aria-live="polite"></div>
+  <label for="edited">Corrected transcript (edit if recognition is wrong — one sentence per line)</label>
+  <textarea id="edited" rows="3"></textarea>
+  <label>Pain level (1–10) <select id="pain"><option value="">not stated</option></select></label>
+  <fieldset id="allergies"><legend>Allergies (tap all that apply)</legend></fieldset>
+  <label for="meds">Current medication (comma-separated)</label>
+  <input id="meds" type="text" autocomplete="off">
+  <label><input type="checkbox" id="confirmed"> Visitor confirmed this transcript</label>
+  <p><button id="summary-btn" type="button">Make visit summary</button>
+  <button id="copy-btn" type="button">Copy summary</button></p>
+  <pre id="summary" aria-live="polite"></pre>
+</section>
+<section aria-labelledby="staff-h">
+  <h2 id="staff-h">Staff → visitor (signed reply)</h2>
+  <label>Ready phrase <select id="phrase"></select></label>
+  <label for="free-text">…or type a sentence (max 200 characters)</label>
+  <textarea id="free-text" rows="2" maxlength="200"></textarea>
+  <p class="conf"><span id="char-count">0</span> / 200 characters</p>
+  <p><button id="sign-btn" type="button">Sign this</button></p>
+  <div id="signed" aria-live="polite"></div>
+</section>
+<section aria-labelledby="queue-h">
+  <h2 id="queue-h">Your ticket</h2>
+  <p>Read the transcript above, fix any mistakes, tick "Visitor confirmed",
+  then send it as a numbered ticket. Staff replies appear here in large text.
+  Tickets live on this device; staff work the same queue below.</p>
+  <label>Service category <select id="category">
+    <option value="general">General</option><option value="pharmacy">Pharmacy</option>
+    <option value="clinic">Clinic</option><option value="documents">Documents</option>
+    <option value="payment">Payment</option></select></label>
+  <p><button id="ticket-btn" type="button">Send as ticket</button>
+  <button id="emergency-btn" type="button">EMERGENCY — I need urgent help</button></p>
+  <div id="ticket" aria-live="polite"></div>
+  <h3>Staff queue controls</h3>
+  <p>Staff: call the visitor, start service, then mark done — or cancel.
+  The visitor screen above follows the ticket you act on; no sound is needed.</p>
+  <ul id="queue-list"></ul>
+  <p class="conf" id="reply-target">Staff reply target: no ticket selected yet.</p>
+  <label for="reply-text">Staff reply to the selected ticket (shown large to the visitor)</label>
+  <input id="reply-text" type="text" autocomplete="off">
+  <p><button id="reply-btn" type="button">Send reply</button>
+  <button id="download-btn" type="button">Download my visit history</button></p>
+  <p id="queue-status" aria-live="polite"></p>
+</section>
+<section aria-labelledby="log-h">
+  <h2 id="log-h">Conversation so far (this device only)</h2>
+  <ul id="log"></ul>
+</section>
+<footer><p id="disclaimer"></p></footer>
+<script type="module">
+// Static judge demo (GitHub Pages): no server, so /api is answered locally
+// by the labelled MockAdapter. This page NEVER claims live mode; the live
+// deployment runs the same UI against src/server.js with the key in env.
+const realFetch = window.fetch.bind(window);
+let mockPromise = null;
+window.fetch = async (url, init = {}) => {
+  const path = String(url);
+  if (!path.includes('/api/')) return realFetch(url, init);
+  mockPromise ??= import('./src/adapter.js').then(m => new m.MockAdapter());
+  const mock = await mockPromise;
+  const reply = (status, json) => new Response(JSON.stringify(json),
+    { status, headers: { 'Content-Type': 'application/json' } });
+  try {
+    if (path.endsWith('/api/mode'))
+      return reply(200, { ok: true, mode: 'mock', source: 'mock', live: false });
+    const body = init.body ? JSON.parse(init.body) : {};
+    if (path.endsWith('/api/recognize')) {
+      const r = await mock.recognize({ scenarioId: body.scenarioId });
+      return reply(200, { ok: true, mode: 'mock', ...r });
+    }
+    if (path.endsWith('/api/produce')) {
+      const r = await mock.produce({ english: body.english, model: body.model });
+      return reply(200, { ok: true, mode: 'mock', ...r });
+    }
+    return reply(404, { ok: false, mode: 'mock', error: 'not_found', message: 'No such endpoint.' });
+  } catch (e) {
+    return reply(400, { ok: false, mode: 'mock', error: e.code ?? 'error', message: e.message });
+  }
+};
+</script>
+<script type="module">
+import { createApiClient, describeServerMode } from './src/api-client.js';
+import { SCENARIOS } from './src/scenarios.js';
+import { validateScenarioSet } from './src/cache.js';
+import { COUNTER_PHRASES } from './src/phrases.js';
+import { buildIntakeSummary, QUICK_CHIPS } from './src/intake.js';
+import { validateVideoInput } from './src/guards.js';
+import { bytesToBase64 } from './src/encoding.js';
+import { DISCLAIMER, LIMITS } from './src/config.js';
+import { SignQueue, staffActionsFor } from './src/queue.js';
+const $ = id => document.getElementById(id);
+// All recognition/production goes through this server's /api; the server
+// alone decides mock vs live and reports it in every response.
+const api = createApiClient();
+let serverMode = 'checking';
+let sentences = [];
+let transcriptSource = null; // source reported by the server for the current transcript
+const logEntries = []; // {direction, source, text} — this device only
+let lastLiveCallAt = 0;
+
+// Confirmation is bound to the exact transcript text (QA D1): editing
+// the text or switching scenario invalidates any earlier tick, so a
+// ticket can never be sent from text the visitor did not confirm.
+let confirmedForText = null;
+function resetConfirmation() {
+  confirmedForText = null;
+  $('confirmed').checked = false;
+}
+function isConfirmed() {
+  return $('confirmed').checked && confirmedForText !== null &&
+    confirmedForText === $('edited').value;
+}
+$('confirmed').onchange = () => {
+  confirmedForText = $('confirmed').checked ? $('edited').value : null;
+};
+$('edited').oninput = () => {
+  if (confirmedForText !== null && $('edited').value !== confirmedForText)
+    resetConfirmation();
+};
+
+// --- Server mode label: always from the server, refreshed on every call.
+function applyMode(mode) {
+  const described = describeServerMode(mode);
+  serverMode = described.mode;
+  $('mode-banner').textContent = described.banner;
+  document.title = 'SignQueue — ASL public service desk (' + described.label + ')';
+  // Example scenarios exist only in mock mode; in live mode the visitor
+  // uploads a signing video instead. Unknown/checking: neither is offered
+  // as if it were live.
+  for (const b of $('scenarios').querySelectorAll('button'))
+    b.disabled = serverMode !== 'mock';
+  $('scenario-note').textContent =
+    serverMode === 'mock' ? 'Example scenarios (mock data, zero credit).'
+    : serverMode === 'live' ? 'Live mode: example scenarios are off — choose a signing video file above.'
+    : 'Waiting for the server to confirm its mode…';
+  $('sign-btn').disabled = serverMode !== 'mock' && serverMode !== 'live';
+}
+async function refreshMode() {
+  applyMode('checking');
+  try { applyMode((await api.getMode()).mode); }
+  catch (e) { applyMode(e.mode ?? 'unknown'); }
+}
+$('mode-retry').onclick = refreshMode;
+// On any /api error the label still follows the server (error responses
+// carry the mode); a network failure means the mode is honestly unknown.
+function noteApiError(e) { applyMode(e?.mode ?? 'unknown'); }
+
+// Browser-layer cooldown for live calls only (server rate limit is the
+// real guard). Mock examples are never cooled down.
+function liveCooldownWaitMs() {
+  if (serverMode !== 'live') return 0;
+  return Math.max(0, LIMITS.cooldownMs - (Date.now() - lastLiveCallAt));
+}
+function markLiveCall() { if (serverMode === 'live') lastLiveCallAt = Date.now(); }
+
+$('disclaimer').textContent = DISCLAIMER;
+for (const n of QUICK_CHIPS.painScale) $('pain').add(new Option(String(n), String(n)));
+for (const a of QUICK_CHIPS.commonAllergies) {
+  const label = document.createElement('label');
+  const box = document.createElement('input');
+  box.type = 'checkbox'; box.value = a; box.name = 'allergy';
+  label.append(box, ' ' + a);
+  $('allergies').append(label);
+}
+function renderLog() {
+  $('log').replaceChildren(...logEntries.map(e => {
+    const li = document.createElement('li');
+    li.textContent = (e.direction === 'visitor' ? 'Visitor' : 'Staff') + ' (' + e.source + '): ' + e.text;
+    return li;
+  }));
+}
+function showRecognition(r, heading) {
+  applyMode(r.mode);
+  resetConfirmation(); // new recognition = new text = confirm again
+  transcriptSource = r.source ?? null;
+  if (r.status === 'pending') {
+    sentences = [];
+    const p = document.createElement('p'); p.setAttribute('role', 'alert');
+    p.textContent = 'Recognition is pending on the server (request ' + r.requestId +
+      '). Polling is not wired yet, so no transcript is shown — do not resubmit.';
+    $('transcript').replaceChildren(p);
+    return;
+  }
+  sentences = r.sentences ?? [];
+  $('edited').value = sentences.map(x => x.text).join('\n');
+  const head = document.createElement('p');
+  head.className = 'conf'; head.textContent = heading + ' (' + r.source + '):';
+  $('transcript').replaceChildren(head, ...sentences.map(x => {
+    const p = document.createElement('p'); p.className = 'big';
+    const conf = document.createElement('span'); conf.className = 'conf';
+    conf.textContent = x.confidence == null ? ''
+      : ' [confidence ' + Math.round(x.confidence * 100) + '%]';
+    p.append(x.text, conf);
+    return p;
+  }));
+  for (const s of sentences)
+    logEntries.push({ direction: 'visitor', source: r.source, text: s.text });
+  renderLog();
+}
+function showTranscriptError(e) {
+  noteApiError(e);
+  const p = document.createElement('p'); p.setAttribute('role', 'alert');
+  p.textContent = e.message;
+  $('transcript').replaceChildren(p);
+}
+for (const s of validateScenarioSet(SCENARIOS)) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = s.title; b.disabled = true; // until server confirms mock
+  b.onclick = async () => {
+    try {
+      const r = await api.recognize({ scenarioId: s.id });
+      resetConfirmation(); // new scenario = new text = confirm again
+      showRecognition(r, s.label);
+    } catch (e) { showTranscriptError(e); }
+  };
+  $('scenarios').append(b);
+}
+$('upload').onchange = () => {
+  const file = $('upload').files[0];
+  if (!file) return;
+  const probe = document.createElement('video');
+  probe.preload = 'metadata';
+  probe.onloadedmetadata = async () => {
+    const durationSeconds = probe.duration;
+    URL.revokeObjectURL(probe.src);
+    try {
+      validateVideoInput({ sizeBytes: file.size, durationSeconds, mimeType: file.type });
+    } catch (e) { $('upload-status').textContent = e.message; return; }
+    if (serverMode === 'mock') {
+      $('upload-status').textContent = 'File OK locally (' + Math.round(durationSeconds) +
+        's). The server is in mock mode, so nothing was uploaded — pick an example scenario.';
+      return;
+    }
+    if (serverMode !== 'live') {
+      $('upload-status').textContent = 'File OK locally (' + Math.round(durationSeconds) +
+        's), but the server mode is not confirmed, so nothing was sent.';
+      return;
+    }
+    const wait = liveCooldownWaitMs();
+    if (wait > 0) {
+      $('upload-status').textContent = 'Please wait ' + Math.ceil(wait / 1000) +
+        's before the next live request.';
+      return;
+    }
+    try {
+      $('upload-status').textContent = 'Sending to this server for live recognition…';
+      markLiveCall();
+      const base64 = bytesToBase64(new Uint8Array(await file.arrayBuffer()));
+      const r = await api.recognize({ base64,
+        video: { sizeBytes: file.size, durationSeconds, mimeType: file.type } });
+      $('upload-status').textContent = 'Recognition returned by the server (' + r.source + ').';
+      showRecognition(r, 'Live recognition');
+    } catch (e) {
+      $('upload-status').textContent = e.message;
+      noteApiError(e);
+    }
+  };
+  probe.onerror = () => { $('upload-status').textContent = 'Could not read that video file.'; };
+  probe.src = URL.createObjectURL(file);
+};
+$('summary-btn').onclick = () => {
+  const editedLines = $('edited').value.split('\n').map(t => t.trim()).filter(Boolean);
+  const useSentences = editedLines.length
+    ? editedLines.map((text, i) => ({ text, confidence: sentences[i] ? sentences[i].confidence : null }))
+    : sentences;
+  $('summary').textContent = buildIntakeSummary({
+    sentences: useSentences,
+    pain: $('pain').value ? Number($('pain').value) : null,
+    allergies: [...document.querySelectorAll('input[name="allergy"]:checked')].map(b => b.value),
+    medications: $('meds').value.split(',').map(t => t.trim()).filter(Boolean),
+    confirmed: isConfirmed() });
+};
+$('copy-btn').onclick = async () => {
+  if ($('summary').textContent) await navigator.clipboard.writeText($('summary').textContent);
+};
+for (const p of COUNTER_PHRASES) $('phrase').add(new Option(p.text, p.text));
+$('free-text').oninput = () => { $('char-count').textContent = String($('free-text').value.length); };
+$('sign-btn').onclick = async () => {
+  const text = $('free-text').value.trim() || $('phrase').value;
+  const wait = liveCooldownWaitMs();
+  if (wait > 0) {
+    const alert = document.createElement('p'); alert.setAttribute('role', 'alert');
+    alert.textContent = 'Please wait ' + Math.ceil(wait / 1000) + 's before the next live request.';
+    $('signed').replaceChildren(alert);
+    return;
+  }
+  try {
+    markLiveCall();
+    const r = await api.produce({ english: text });
+    applyMode(r.mode);
+    const big = document.createElement('p'); big.className = 'big';
+    big.textContent = r.caption ?? text;
+    const note = document.createElement('p'); note.className = 'conf';
+    const kids = [big];
+    if (r.videoDataUrl || r.videoUrl) {
+      const video = document.createElement('video');
+      video.controls = true; video.src = r.videoDataUrl ?? r.videoUrl;
+      kids.push(video);
+      note.textContent = 'Signed avatar video (' + r.source + '). Caption above stays visible.';
+    } else if (r.status === 'pending') {
+      note.textContent = 'Signed video is still being produced (request ' + r.requestId +
+        '). Caption above is the staff sentence.';
+    } else {
+      note.textContent = r.note ?? ('Source: ' + r.source);
+    }
+    kids.push(note);
+    $('signed').replaceChildren(...kids);
+    logEntries.push({ direction: 'staff', source: r.source, text });
+    renderLog();
+  } catch (e) {
+    noteApiError(e);
+    const alert = document.createElement('p'); alert.setAttribute('role', 'alert');
+    alert.textContent = e.message;
+    $('signed').replaceChildren(alert);
+  }
+};
+
+// --- Queue + staff status controls (QA D2). Buttons offer exactly the
+// transitions the model allows (staffActionsFor) and call setStatus for
+// real; the visitor view and reply target follow the acted-on ticket.
+const queue = new SignQueue();
+let selectedTicket = null;
+function renderQueue() {
+  const tickets = queue.all();
+  if (tickets.length === 0) {
+    const li = document.createElement('li');
+    li.textContent = 'No tickets yet.';
+    $('queue-list').replaceChildren(li);
+    return;
+  }
+  $('queue-list').replaceChildren(...tickets.map(t => {
+    const li = document.createElement('li');
+    const pos = queue.positionOf(t.number);
+    const text = document.createElement('span');
+    text.textContent = t.number + ' · ' + t.category + ' · ' + t.status
+      + (pos ? ' · queue position ' + pos : '')
+      + (t.priority ? ' · URGENT' : '') + ' — ' + t.transcript + ' ';
+    li.append(text);
+    for (const action of staffActionsFor(t.status)) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = action.label;
+      b.dataset.ticket = t.number;
+      b.dataset.status = action.status;
+      b.setAttribute('aria-label', action.label + ' — ticket ' + t.number);
+      b.onclick = () => {
+        try {
+          const updated = queue.setStatus(t.number, action.status);
+          $('queue-status').textContent =
+            'Ticket ' + updated.number + ' is now ' + updated.status + '.';
+          showTicket(updated);
+        } catch (e) { $('queue-status').textContent = e.message; }
+      };
+      li.append(b);
+    }
+    const show = document.createElement('button');
+    show.type = 'button';
+    show.textContent = 'Show / reply';
+    show.setAttribute('aria-label', 'Show and reply to ticket ' + t.number);
+    show.onclick = () => showTicket(queue.get(t.number));
+    li.append(show);
+    return li;
+  }));
+}
+function showTicket(t) {
+  if (!t) return;
+  selectedTicket = t.number;
+  $('reply-target').textContent = 'Staff reply target: ticket ' + t.number +
+    ' (' + t.status + ').';
+  const head = document.createElement('p'); head.className = 'big';
+  head.textContent = 'Ticket ' + t.number + ' (' + t.category + ') — ' + t.status;
+  const pos = document.createElement('p');
+  const p = queue.positionOf(t.number);
+  pos.textContent =
+    t.status === 'called' ? 'You are being called now. Please come to the desk.'
+    : t.status === 'in-service' ? 'Staff are helping you now.'
+    : t.status === 'done' ? 'Done. Thank you.'
+    : t.status === 'cancelled' ? 'This ticket was cancelled. Send a new ticket if you still need help.'
+    : p ? 'You are number ' + p + ' in the queue. Watch this screen; no sound is needed.'
+    : 'Status: ' + t.status;
+  const said = document.createElement('p'); said.textContent = 'You said: ' + t.transcript;
+  const kids = [head, pos, said, ...t.replies.map(r => {
+    const el = document.createElement('p'); el.className = 'big';
+    el.textContent = 'Staff: ' + r.text; return el;
+  })];
+  $('ticket').replaceChildren(...kids);
+  renderQueue();
+}
+$('ticket-btn').onclick = () => {
+  try {
+    // Source is whatever the server reported for this transcript, or
+    // 'manual' when the visitor typed it — never hardcoded mock/live.
+    const t = queue.createTicket({ category: $('category').value,
+      transcript: $('edited').value, confirmed: isConfirmed(),
+      source: transcriptSource ?? 'manual' });
+    resetConfirmation(); // next ticket needs a fresh confirmation
+    $('queue-status').textContent = 'Ticket ' + t.number + ' created on this device (' +
+      t.source + '). Staff work it in the queue controls below.';
+    showTicket(t);
+  } catch (e) { $('queue-status').textContent = e.message; }
+};
+$('emergency-btn').onclick = () => {
+  const t = queue.createEmergencyTicket({ source: 'manual' });
+  $('queue-status').textContent = 'Emergency ticket created at the front of the queue.';
+  showTicket(t);
+};
+$('reply-btn').onclick = () => {
+  try {
+    if (!selectedTicket) throw new Error('Create or select a ticket first.');
+    showTicket(queue.addReply(selectedTicket, $('reply-text').value));
+    $('reply-text').value = '';
+  } catch (e) { $('queue-status').textContent = e.message; }
+};
+$('download-btn').onclick = () => {
+  const blob = new Blob([queue.exportHistory()], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'signqueue-history.txt'; a.click();
+  URL.revokeObjectURL(a.href);
+};
+renderQueue();
+refreshMode();
+</script>
+</body>
+</html>
